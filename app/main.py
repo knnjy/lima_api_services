@@ -29,6 +29,12 @@ from app.Health.HealthReport.router.health_observation_router import (
 from app.Health.Catalog.router.health_catalog_router import (
     router as health_catalog_router,
 )
+from app.Health.Vaccination.router.vaccination_router import (
+    router as vaccination_router,
+)
+from app.Health.Treatment.router.treatment_router import (
+    router as treatment_router,
+)
 
 load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 frontend_url = os.getenv("FRONTEND_URL", "").strip()
@@ -63,3 +69,5 @@ app.include_router(feed_stock_router)
 app.include_router(feed_type_router)
 app.include_router(health_observation_router)
 app.include_router(health_catalog_router)
+app.include_router(vaccination_router)
+app.include_router(treatment_router)
