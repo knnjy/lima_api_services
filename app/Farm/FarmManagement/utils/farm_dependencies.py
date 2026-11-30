@@ -9,7 +9,7 @@ from app.common.dependencies.farm_access import (
     AuthenticatedFarmUser,
     get_authenticated_farm_user,
 )
-from app.core.db.supabase_client import create_authenticated_supabase_client
+from app.common.connections.db.supabase_client import create_authenticated_supabase_client
 
 
 def get_farm_service(

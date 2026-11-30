@@ -12,7 +12,7 @@ from app.IdentityAndAccess.services.user_preferences_service import (
     UserPreferencesService,
 )
 from app.IdentityAndAccess.services.user_view_service import UserViewService
-from app.core.db.supabase_client import create_authenticated_supabase_client
+from app.common.connections.db.supabase_client import create_authenticated_supabase_client
 
 
 def get_user_preferences_service(

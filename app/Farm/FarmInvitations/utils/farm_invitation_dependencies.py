@@ -10,7 +10,7 @@ from app.Farm.FarmInvitations.dao.farm_invitation_repository import (
 from app.Farm.FarmInvitations.services.farm_invitation_service import (
     FarmInvitationService,
 )
-from app.core.db.supabase_client import create_authenticated_supabase_client
+from app.common.connections.db.supabase_client import create_authenticated_supabase_client
 
 
 def get_farm_invitation_service(

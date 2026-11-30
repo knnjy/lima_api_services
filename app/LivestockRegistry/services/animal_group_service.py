@@ -10,7 +10,6 @@ from app.LivestockRegistry.dao.animal_group_repository import (
 )
 from app.LivestockRegistry.dto.animal_group_detail_response import (
     AnimalGroupDetail,
-    EventType,
     LifecycleHistoryItem,
 )
 from app.LivestockRegistry.dto.animal_group_schema import (
@@ -24,6 +23,7 @@ from app.LivestockRegistry.services.species_service import (
     SpeciesService,
     SpeciesUnavailableError,
 )
+from app.LivestockRegistry.utils.animal_group_utils import EVENT_TYPE_DIRECTIONS
 from app.common.dto.page_meta_dto import PageMeta
 
 
@@ -45,20 +45,6 @@ class AnimalGroupSpeciesNotFoundError(Exception):
 
 class InvalidAnimalGroupUpdateError(Exception):
     pass
-
-
-_EVENT_TYPE_DIRECTIONS: dict[EventType, int] = {
-    "initial": 1,
-    "born": 1,
-    "purchased": 1,
-    "sold": -1,
-    "died": -1,
-    "harvested": -1,
-    "culled": -1,
-    "lost": -1,
-    "correction_increase": 1,
-    "correction_decrease": -1,
-}
 
 
 class AnimalGroupService:
@@ -143,7 +129,7 @@ class AnimalGroupService:
             event_type = event_row.get("event_type")
             if (
                 not isinstance(event_type, str)
-                or event_type not in _EVENT_TYPE_DIRECTIONS
+                or event_type not in EVENT_TYPE_DIRECTIONS
             ):
                 raise ValueError(f"Unsupported lifecycle event type: {event_type}")
 
@@ -156,7 +142,7 @@ class AnimalGroupService:
                 )
 
             signed_change = (
-                head_count_affected * _EVENT_TYPE_DIRECTIONS[event_type]
+                head_count_affected * EVENT_TYPE_DIRECTIONS[event_type]
                 if head_count_affected is not None
                 else None
             )
