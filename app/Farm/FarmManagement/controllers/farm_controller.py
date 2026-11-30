@@ -4,6 +4,7 @@ from fastapi import Depends, HTTPException, Response, status
 
 from app.Farm.FarmManagement.dto.farm_schema import (
     FarmCreate,
+    FarmCreateResponse,
     FarmListResponse,
     FarmResponse,
     FarmUpdate,
@@ -38,11 +39,17 @@ class FarmController:
         farm: FarmCreate,
         context: AuthenticatedFarmUser = Depends(get_authenticated_farm_user),
         farm_service: FarmService = Depends(get_farm_service),
-    ) -> FarmResponse:
+    ) -> FarmCreateResponse:
         try:
-            return farm_service.create_farm(
+            created_farm = farm_service.create_farm(
                 farm,
                 context.authenticated_user.user.id,
+            )
+            return FarmCreateResponse(
+                status="success",
+                success=True,
+                message="Farm created successfully",
+                data=created_farm,
             )
         except FarmCreationRollbackError as exc:
             raise self._unavailable_error(

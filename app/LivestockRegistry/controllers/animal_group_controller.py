@@ -2,6 +2,7 @@ from uuid import UUID
 
 from fastapi import Depends, HTTPException, Response, status
 
+from app.LivestockRegistry.dto.animal_group_detail_response import AnimalGroupDetail
 from app.LivestockRegistry.dto.animal_group_schema import (
     AnimalGroupCreate,
     AnimalGroupResponse,
@@ -73,7 +74,7 @@ class AnimalGroupController:
         animal_group_id: UUID,
         context: AuthenticatedFarmUser = Depends(get_authenticated_farm_user),
         animal_group_service: AnimalGroupService = Depends(get_animal_group_service),
-    ) -> AnimalGroupResponse:
+    ) -> AnimalGroupDetail:
         try:
             return animal_group_service.get_animal_group(
                 animal_group_id,

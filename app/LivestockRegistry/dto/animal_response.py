@@ -23,3 +23,33 @@ class AnimalResponse(BaseModel):
     remarks: str | None = None
     created_at: datetime
     updated_at: datetime
+
+
+class AnimalLifecycleHistoryItem(BaseModel):
+    lifecycle_event_id: UUID
+    event_type: str
+    event_date: date                     # when it happened
+    created_at: datetime                 # when it was entered
+    animal_id: UUID         # set when the event is for an individual in the group
+    animal_identifier: str | None = None # tag or ring number
+    animal_name: str | None = None
+    recorded_by_membership_id: UUID
+    remarks: str | None = None
+
+class AnimalDetails(BaseModel):
+    animal_id: UUID
+    farm_id: UUID
+    species_name: str | None = None
+    breed_name: str | None = None
+    animal_group_name: str | None = None
+    identifier_number: str | None = None
+    name: str | None = None
+    sex: AnimalSex
+    birth_date: date | None = None
+    current_status: AnimalStatus
+    remarks: str | None = None
+
+class AnimalDetailsResponse(BaseModel):
+    farm_name: str | None = None
+    data: AnimalDetails
+    history: list[AnimalLifecycleHistoryItem]

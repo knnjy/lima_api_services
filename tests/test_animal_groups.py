@@ -9,6 +9,11 @@ from fastapi.testclient import TestClient
 
 from app.Authentication.dependencies import AuthenticatedUser
 from app.LivestockRegistry.dao.animal_group_repository import AnimalGroupRepository
+from app.LivestockRegistry.dao.lifecycle_event_repository import (
+    LifecycleEventDataAccessError,
+    LifecycleEventRepository,
+)
+from app.LivestockRegistry.dto.animal_group_detail_response import AnimalGroupDetail
 from app.LivestockRegistry.dto.animal_group_schema import (
     AnimalGroupCreate,
     AnimalGroupResponse,
@@ -20,6 +25,7 @@ from app.LivestockRegistry.services.animal_group_service import (
     AnimalGroupNotFoundError,
     AnimalGroupSpeciesNotFoundError,
     AnimalGroupService,
+    AnimalGroupUnavailableError,
     InvalidAnimalGroupUpdateError,
 )
 from app.LivestockRegistry.services.species_service import SpeciesService
@@ -80,6 +86,26 @@ class AnimalGroupRepositoryTests(unittest.TestCase):
             query.eq.call_args_list,
         )
 
+    def test_list_by_animal_group_queries_events_in_chronological_order(self) -> None:
+        group_id = str(uuid4())
+        rows = [{"lifecycle_event_id": str(uuid4())}]
+        query = Mock()
+        for method in ("select", "eq", "order"):
+            getattr(query, method).return_value = query
+        query.execute.return_value = SimpleNamespace(data=rows)
+        client = Mock()
+        client.table.return_value = query
+        repository = LifecycleEventRepository(client)
+
+        self.assertEqual(repository.list_by_animal_group(group_id), rows)
+
+        client.table.assert_called_once_with("lifecycle_event")
+        query.eq.assert_called_once_with("animal_group_id", group_id)
+        self.assertEqual(
+            query.order.call_args_list,
+            [unittest.mock.call("event_date"), unittest.mock.call("created_at")],
+        )
+
 
 class AnimalGroupServiceTests(unittest.TestCase):
     def test_list_animal_groups_queries_only_the_requested_farm(self) -> None:
@@ -91,6 +117,7 @@ class AnimalGroupServiceTests(unittest.TestCase):
         result = AnimalGroupService(
             repository,
             Mock(spec=SpeciesService),
+            Mock(spec=LifecycleEventRepository),
         ).list_animal_groups(
             farm_id,
             [str(farm_id), str(other_farm_id)],
@@ -106,6 +133,7 @@ class AnimalGroupServiceTests(unittest.TestCase):
             AnimalGroupService(
                 repository,
                 Mock(spec=SpeciesService),
+                Mock(spec=LifecycleEventRepository),
             ).list_animal_groups(uuid4(), [])
 
         repository.list_by_farms.assert_not_called()
@@ -122,7 +150,11 @@ class AnimalGroupServiceTests(unittest.TestCase):
         species_service = Mock(spec=SpeciesService)
 
         with self.assertRaises(AnimalGroupFarmAccessDeniedError):
-            AnimalGroupService(repository, species_service).create_animal_group(
+            AnimalGroupService(
+                repository,
+                species_service,
+                Mock(spec=LifecycleEventRepository),
+            ).create_animal_group(
                 animal_group,
                 [],
             )
@@ -144,7 +176,11 @@ class AnimalGroupServiceTests(unittest.TestCase):
         species_service.get_species.side_effect = SpeciesNotFoundError
 
         with self.assertRaises(AnimalGroupSpeciesNotFoundError):
-            AnimalGroupService(repository, species_service).create_animal_group(
+            AnimalGroupService(
+                repository,
+                species_service,
+                Mock(spec=LifecycleEventRepository),
+            ).create_animal_group(
                 animal_group,
                 [str(farm_id)],
             )
@@ -165,6 +201,7 @@ class AnimalGroupServiceTests(unittest.TestCase):
             AnimalGroupService(
                 repository,
                 Mock(spec=SpeciesService),
+                Mock(spec=LifecycleEventRepository),
             ).update_animal_group(
                 group_id,
                 AnimalGroupUpdate(),
@@ -181,9 +218,62 @@ class AnimalGroupServiceTests(unittest.TestCase):
             AnimalGroupService(
                 repository,
                 Mock(spec=SpeciesService),
+                Mock(spec=LifecycleEventRepository),
             ).get_animal_group(uuid4(), [])
 
         repository.get_by_id.assert_not_called()
+
+    def test_get_returns_group_and_lifecycle_history(self) -> None:
+        farm_id = uuid4()
+        group_id = uuid4()
+        event_id = uuid4()
+        timestamp = datetime(2026, 1, 2, tzinfo=timezone.utc).isoformat()
+        event_row = {
+            "lifecycle_event_id": str(event_id),
+            "event_type": "born",
+            "event_date": "2026-01-02",
+            "created_at": timestamp,
+            "head_count_affected": 2,
+            "signed_change": 2,
+            "head_count_after": 12,
+            "recorded_by_membership_id": str(uuid4()),
+            "remarks": None,
+        }
+        repository = Mock(spec=AnimalGroupRepository)
+        repository.get_by_id.return_value = animal_group_row(group_id, farm_id)
+        lifecycle_event_repository = Mock(spec=LifecycleEventRepository)
+        lifecycle_event_repository.list_by_animal_group.return_value = [event_row]
+
+        result = AnimalGroupService(
+            repository,
+            Mock(spec=SpeciesService),
+            lifecycle_event_repository,
+        ).get_animal_group(group_id, [str(farm_id)])
+
+        self.assertEqual(result.data.animal_group_id, group_id)
+        self.assertEqual(len(result.history), 1)
+        self.assertEqual(result.history[0].lifecycle_event_id, event_id)
+        self.assertEqual(result.history_total, 1)
+        lifecycle_event_repository.list_by_animal_group.assert_called_once_with(
+            str(group_id)
+        )
+
+    def test_get_maps_lifecycle_event_data_access_failure(self) -> None:
+        farm_id = uuid4()
+        group_id = uuid4()
+        repository = Mock(spec=AnimalGroupRepository)
+        repository.get_by_id.return_value = animal_group_row(group_id, farm_id)
+        lifecycle_event_repository = Mock(spec=LifecycleEventRepository)
+        lifecycle_event_repository.list_by_animal_group.side_effect = (
+            LifecycleEventDataAccessError("database unavailable")
+        )
+
+        with self.assertRaises(AnimalGroupUnavailableError):
+            AnimalGroupService(
+                repository,
+                Mock(spec=SpeciesService),
+                lifecycle_event_repository,
+            ).get_animal_group(group_id, [str(farm_id)])
 
 
 class AnimalGroupControllerTests(unittest.TestCase):
@@ -264,12 +354,18 @@ class AnimalGroupControllerTests(unittest.TestCase):
 
     def test_get_animal_group(self) -> None:
         row = animal_group_row(self.group_id, self.farm_id)
-        self.service.get_animal_group.return_value = AnimalGroupResponse.model_validate(row)
+        self.service.get_animal_group.return_value = AnimalGroupDetail(
+            data=AnimalGroupResponse.model_validate(row),
+            history=[],
+            history_total=0,
+        )
 
         response = self.client.get(f"/me/animal-groups/id/{self.group_id}")
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()["animal_group_id"], str(self.group_id))
+        self.assertEqual(response.json()["data"]["animal_group_id"], str(self.group_id))
+        self.assertEqual(response.json()["history"], [])
+        self.assertEqual(response.json()["history_total"], 0)
 
     def test_update_animal_group(self) -> None:
         row = animal_group_row(self.group_id, self.farm_id)

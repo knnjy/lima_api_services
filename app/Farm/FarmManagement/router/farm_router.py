@@ -1,7 +1,11 @@
 from fastapi import APIRouter, status
 
 from app.Farm.FarmManagement.controllers.farm_controller import FarmController
-from app.Farm.FarmManagement.dto.farm_schema import FarmListResponse, FarmResponse
+from app.Farm.FarmManagement.dto.farm_schema import (
+    FarmCreateResponse,
+    FarmListResponse,
+    FarmResponse,
+)
 
 router = APIRouter(prefix="/farms", tags=["farms"])
 farm_controller = FarmController()
@@ -16,7 +20,7 @@ router.add_api_route(
     "",
     farm_controller.create_farm,
     methods=["POST"],
-    response_model=FarmResponse,
+    response_model=FarmCreateResponse,
     status_code=status.HTTP_201_CREATED,
 )
 router.add_api_route(

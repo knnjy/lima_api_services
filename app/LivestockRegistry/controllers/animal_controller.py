@@ -3,7 +3,10 @@ from uuid import UUID
 from fastapi import Depends, HTTPException, Response, status
 
 from app.LivestockRegistry.dto.animal_create import AnimalCreate
-from app.LivestockRegistry.dto.animal_response import AnimalResponse
+from app.LivestockRegistry.dto.animal_response import (
+    AnimalDetailsResponse,
+    AnimalResponse,
+)
 from app.LivestockRegistry.dto.animal_update import AnimalUpdate
 from app.LivestockRegistry.services.animal_service import (
     AnimalNotFoundError,
@@ -60,7 +63,7 @@ class AnimalController:
         animal_id: UUID,
         context: AuthenticatedFarmUser = Depends(get_authenticated_farm_user),
         animal_service: AnimalService = Depends(get_animal_service),
-    ) -> AnimalResponse:
+    ) -> AnimalDetailsResponse:
         try:
             return animal_service.get_animal(
                 animal_id,

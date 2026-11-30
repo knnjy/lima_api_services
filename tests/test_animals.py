@@ -1,4 +1,5 @@
 import unittest
+from datetime import datetime, timezone
 from types import SimpleNamespace
 from unittest.mock import Mock
 from uuid import uuid4
@@ -7,6 +8,11 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from app.Authentication.dependencies import AuthenticatedUser
+from app.LivestockRegistry.dao.animal_repository import AnimalRepository
+from app.LivestockRegistry.dao.lifecycle_event_repository import (
+    LifecycleEventRepository,
+)
+from app.LivestockRegistry.dto.animal_response import AnimalDetailsResponse
 from app.LivestockRegistry.router.animal_router import router
 from app.LivestockRegistry.services.animal_service import (
     AnimalService,
@@ -24,10 +30,13 @@ class AnimalServiceTests(unittest.TestCase):
     def test_list_animals_queries_only_the_requested_farm(self) -> None:
         farm_id = uuid4()
         other_farm_id = uuid4()
-        repository = Mock()
+        repository = Mock(spec=AnimalRepository)
         repository.list_by_farms.return_value = []
 
-        result = AnimalService(repository).list_animals(
+        result = AnimalService(
+            repository,
+            Mock(spec=LifecycleEventRepository),
+        ).list_animals(
             farm_id,
             [str(farm_id), str(other_farm_id)],
         )
@@ -36,12 +45,64 @@ class AnimalServiceTests(unittest.TestCase):
         repository.list_by_farms.assert_called_once_with([str(farm_id)])
 
     def test_list_animals_rejects_farms_without_membership(self) -> None:
-        repository = Mock()
+        repository = Mock(spec=AnimalRepository)
 
         with self.assertRaises(FarmAccessDeniedError):
-            AnimalService(repository).list_animals(uuid4(), [])
+            AnimalService(
+                repository,
+                Mock(spec=LifecycleEventRepository),
+            ).list_animals(uuid4(), [])
 
         repository.list_by_farms.assert_not_called()
+
+    def test_get_animal_returns_details_and_lifecycle_history(self) -> None:
+        animal_id = uuid4()
+        farm_id = uuid4()
+        membership_id = uuid4()
+        repository = Mock(spec=AnimalRepository)
+        repository.get_details_by_id.return_value = {
+            "animal_id": str(animal_id),
+            "farm_id": str(farm_id),
+            "species_id": 1,
+            "breed_id": 2,
+            "animal_group_id": str(uuid4()),
+            "identifier_number": "TAG-1",
+            "name": "Bessie",
+            "sex": "female",
+            "birth_date": "2025-01-02",
+            "current_status": "active",
+            "remarks": None,
+            "species": {"species_name": "Cattle"},
+            "breed": {"breed_name": "Angus"},
+            "animal_group": {"group_name": "Herd A"},
+            "farm": {"farm_name": "Farm A"},
+        }
+        event_row = {
+            "lifecycle_event_id": str(uuid4()),
+            "event_type": "born",
+            "event_date": "2025-01-02",
+            "created_at": datetime(2025, 1, 2, tzinfo=timezone.utc).isoformat(),
+            "animal_id": str(animal_id),
+            "recorded_by_membership_id": str(membership_id),
+            "remarks": None,
+        }
+        lifecycle_event_repository = Mock(spec=LifecycleEventRepository)
+        lifecycle_event_repository.list_by_animal.return_value = [event_row]
+
+        result = AnimalService(
+            repository,
+            lifecycle_event_repository,
+        ).get_animal(animal_id, [str(farm_id)])
+
+        self.assertEqual(result.farm_name, "Farm A")
+        self.assertEqual(result.data.species_name, "Cattle")
+        self.assertEqual(result.data.breed_name, "Angus")
+        self.assertEqual(result.data.animal_group_name, "Herd A")
+        self.assertEqual(result.history[0].animal_identifier, "TAG-1")
+        self.assertEqual(result.history[0].animal_name, "Bessie")
+        lifecycle_event_repository.list_by_animal.assert_called_once_with(
+            str(animal_id)
+        )
 
 
 class AnimalControllerTests(unittest.TestCase):
@@ -88,6 +149,30 @@ class AnimalControllerTests(unittest.TestCase):
         )
         self.service.list_animals.assert_called_once_with(
             requested_farm_id,
+            [str(self.farm_id)],
+        )
+
+    def test_get_animal_returns_detail_response(self) -> None:
+        animal_id = uuid4()
+        self.service.get_animal.return_value = AnimalDetailsResponse(
+            farm_name="Farm A",
+            data={
+                "animal_id": animal_id,
+                "farm_id": self.farm_id,
+                "sex": "female",
+                "current_status": "active",
+            },
+            history=[],
+        )
+
+        response = self.client.get(f"/me/animals/id/{animal_id}")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["farm_name"], "Farm A")
+        self.assertEqual(response.json()["data"]["animal_id"], str(animal_id))
+        self.assertEqual(response.json()["history"], [])
+        self.service.get_animal.assert_called_once_with(
+            animal_id,
             [str(self.farm_id)],
         )
 

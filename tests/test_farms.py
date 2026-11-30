@@ -260,7 +260,12 @@ class FarmControllerTests(unittest.TestCase):
         )
 
         self.assertEqual(response.status_code, 201)
-        self.assertEqual(response.json()["farm_id"], str(self.farm_id))
+        response_data = response.json()
+        self.assertEqual(response_data["status"], "success")
+        self.assertIs(response_data["success"], True)
+        self.assertEqual(response_data["message"], "Farm created successfully")
+        self.assertEqual(response_data["data"]["farm_id"], str(self.farm_id))
+        self.assertEqual(response_data["data"]["created_by"], str(self.user_id))
         self.assertEqual(
             self.service.create_farm.call_args.args[1],
             self.user_id,

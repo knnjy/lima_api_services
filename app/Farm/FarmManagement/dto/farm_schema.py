@@ -6,6 +6,18 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 from app.common.dto.page_meta_dto import PageMeta
 
+class FarmResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    farm_id: UUID
+    farm_name: str
+    created_by: UUID | None
+    province: str
+    city_municipality: str
+    address_line: str | None
+    is_active: bool
+    created_at: datetime
+    updated_at: datetime
 
 class FarmCreate(BaseModel):
     farm_name: str = Field(min_length=1)
@@ -27,6 +39,12 @@ class FarmCreate(BaseModel):
 
         return value
 
+
+class FarmCreateResponse(BaseModel):
+    status: str
+    success: bool
+    message: str
+    data: FarmResponse | None = None
 
 class FarmUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -67,18 +85,6 @@ class FarmUpdate(BaseModel):
         return self
 
 
-class FarmResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    farm_id: UUID
-    farm_name: str
-    created_by: UUID | None
-    province: str
-    city_municipality: str
-    address_line: str | None
-    is_active: bool
-    created_at: datetime
-    updated_at: datetime
 
 class FarmLocation(BaseModel):
     model_config = ConfigDict(from_attributes=True)

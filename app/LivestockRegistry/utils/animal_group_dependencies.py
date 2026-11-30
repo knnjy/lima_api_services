@@ -1,6 +1,9 @@
 from fastapi import Depends
 
 from app.LivestockRegistry.dao.animal_group_repository import AnimalGroupRepository
+from app.LivestockRegistry.dao.lifecycle_event_repository import (
+    LifecycleEventRepository,
+)
 from app.LivestockRegistry.services.animal_group_service import AnimalGroupService
 from app.LivestockRegistry.dao.species_repository import SpeciesRepository
 from app.LivestockRegistry.services.species_service import SpeciesService
@@ -19,4 +22,9 @@ def get_animal_group_service(
     )
     repository = AnimalGroupRepository(client)
     species_service = SpeciesService(SpeciesRepository(client))
-    return AnimalGroupService(repository, species_service)
+    lifecycle_event_repository = LifecycleEventRepository(client)
+    return AnimalGroupService(
+        repository,
+        species_service,
+        lifecycle_event_repository,
+    )
