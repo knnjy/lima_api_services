@@ -23,6 +23,12 @@ from app.FeedAndInventory.FeedStock.router.feed__stock_router import (
 from app.FeedAndInventory.FeedType.router.feed_type_router import (
     router as feed_type_router,
 )
+from app.Health.HealthReport.router.health_observation_router import (
+    router as health_observation_router,
+)
+from app.Health.Catalog.router.health_catalog_router import (
+    router as health_catalog_router,
+)
 
 load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 frontend_url = os.getenv("FRONTEND_URL", "").strip()
@@ -55,3 +61,5 @@ app.include_router(farm_invitation_router)
 app.include_router(farm_invitation_accept_router)
 app.include_router(feed_stock_router)
 app.include_router(feed_type_router)
+app.include_router(health_observation_router)
+app.include_router(health_catalog_router)
