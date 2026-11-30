@@ -5,6 +5,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.common.dto.page_meta_dto import PageMeta
+
 
 AnimalSex = Literal["male", "female", "mixed"]
 AnimalGroupStatus = Literal["active", "closed"]
@@ -77,7 +79,7 @@ class AnimalGroupResponse(BaseModel):
 
     animal_group_id: UUID
     farm_id: UUID
-    species_id: int
+    species_name: str
     breed_id: int | None
     group_name: str
     sex: AnimalSex
@@ -88,3 +90,7 @@ class AnimalGroupResponse(BaseModel):
     remarks: str | None
     created_at: datetime
     updated_at: datetime
+
+class AnimalListResponse(BaseModel):
+    data: list[AnimalGroupResponse]
+    meta: PageMeta

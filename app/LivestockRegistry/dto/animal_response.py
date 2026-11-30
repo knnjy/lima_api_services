@@ -6,13 +6,14 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict
 
 from app.LivestockRegistry.dto.animal_literal import AnimalSex, AnimalStatus
+from app.common.dto.page_meta_dto import PageMeta
 
 class AnimalResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     animal_id: UUID
     farm_id: UUID
-    species_id: int
+    species_name: str
     breed_id: int | None = None
     animal_group_id: UUID | None = None
     identifier_number: str | None = None
@@ -23,6 +24,7 @@ class AnimalResponse(BaseModel):
     remarks: str | None = None
     created_at: datetime
     updated_at: datetime
+
 
 
 class AnimalLifecycleHistoryItem(BaseModel):
@@ -53,3 +55,8 @@ class AnimalDetailsResponse(BaseModel):
     farm_name: str | None = None
     data: AnimalDetails
     history: list[AnimalLifecycleHistoryItem]
+
+
+class AnimalListResponse(BaseModel):
+    data: list[AnimalResponse]
+    meta: PageMeta

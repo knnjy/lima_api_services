@@ -14,6 +14,7 @@ from app.LivestockRegistry.dto.animal_group_detail_response import (
     LifecycleHistoryItem,
 )
 from app.LivestockRegistry.dto.animal_group_schema import (
+    AnimalListResponse,
     AnimalGroupCreate,
     AnimalGroupResponse,
     AnimalGroupUpdate,
@@ -23,6 +24,7 @@ from app.LivestockRegistry.services.species_service import (
     SpeciesService,
     SpeciesUnavailableError,
 )
+from app.common.dto.page_meta_dto import PageMeta
 
 
 class AnimalGroupUnavailableError(Exception):
@@ -74,14 +76,30 @@ class AnimalGroupService:
         self,
         farm_id: UUID,
         farm_ids: list[str],
-    ) -> list[AnimalGroupResponse]:
+        page: int,
+        page_size: int,
+    ) -> AnimalListResponse:
         if str(farm_id) not in farm_ids:
             raise AnimalGroupFarmAccessDeniedError
         try:
-            rows = self._repository.list_by_farms([str(farm_id)])
-            return [AnimalGroupResponse.model_validate(row) for row in rows]
+            rows, total = self._repository.list_by_farms(
+                [str(farm_id)],
+                page,
+                page_size,
+            )
+            data = [self._to_animal_group_response(row) for row in rows]
         except AnimalGroupDataAccessError as exc:
             raise AnimalGroupUnavailableError from exc
+        total_pages = (total + page_size - 1) // page_size
+        return AnimalListResponse(
+            data=data,
+            meta=PageMeta(
+                page=page,
+                page_size=page_size,
+                total=total,
+                total_pages=total_pages,
+            ),
+        )
 
     def create_animal_group(
         self,
@@ -99,7 +117,7 @@ class AnimalGroupService:
 
         try:
             row = self._repository.create(animal_group.model_dump(mode="json"))
-            return AnimalGroupResponse.model_validate(row)
+            return self._to_animal_group_response(row)
         except AnimalGroupDataAccessError as exc:
             raise AnimalGroupUnavailableError from exc
 
@@ -156,7 +174,7 @@ class AnimalGroupService:
             )
 
         return AnimalGroupDetail(
-            data=AnimalGroupResponse.model_validate(row),
+            data=self._to_animal_group_response(row),
             history=history,
             history_total=len(history),
         )
@@ -182,7 +200,7 @@ class AnimalGroupService:
             raise AnimalGroupUnavailableError from exc
         if row is None:
             raise AnimalGroupNotFoundError
-        return AnimalGroupResponse.model_validate(row)
+        return self._to_animal_group_response(row)
 
     def delete_animal_group(
         self,
@@ -211,3 +229,16 @@ class AnimalGroupService:
         if row is None:
             raise AnimalGroupNotFoundError
         return row
+
+    @staticmethod
+    def _to_animal_group_response(row: dict[str, object]) -> AnimalGroupResponse:
+        species = row.get("species")
+        if not isinstance(species, dict) or not isinstance(
+            species.get("species_name"), str
+        ):
+            raise AnimalGroupUnavailableError(
+                "Animal-group query did not return its species name"
+            )
+        return AnimalGroupResponse.model_validate(
+            {**row, "species_name": species["species_name"]}
+        )

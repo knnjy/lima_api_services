@@ -1,3 +1,4 @@
+import logging
 from uuid import UUID
 
 from app.LivestockRegistry.dao.lifecycle_event_repository import (
@@ -13,9 +14,13 @@ from app.LivestockRegistry.dto.animal_response import (
     AnimalDetails,
     AnimalDetailsResponse,
     AnimalLifecycleHistoryItem,
+    AnimalListResponse,
     AnimalResponse,
 )
 from app.LivestockRegistry.dto.animal_update import AnimalUpdate
+from app.common.dto.page_meta_dto import PageMeta
+
+logger = logging.getLogger(__name__)
 
 
 class AnimalUnavailableError(Exception):
@@ -47,14 +52,30 @@ class AnimalService:
         self,
         farm_id: UUID,
         farm_ids: list[str],
-    ) -> list[AnimalResponse]:
+        page: int,
+        page_size: int,
+    ) -> AnimalListResponse:
         if str(farm_id) not in farm_ids:
             raise FarmAccessDeniedError
         try:
-            rows = self._repository.list_by_farms([str(farm_id)])
-            return [AnimalResponse.model_validate(row) for row in rows]
+            rows, total = self._repository.list_by_farms(
+                [str(farm_id)],
+                page,
+                page_size,
+            )
+            data = [self._to_animal_response(row) for row in rows]
         except AnimalDataAccessError as exc:
             raise AnimalUnavailableError from exc
+        total_pages = (total + page_size - 1) // page_size
+        return AnimalListResponse(
+            data=data,
+            meta=PageMeta(
+                page=page,
+                page_size=page_size,
+                total=total,
+                total_pages=total_pages,
+            ),
+        )
 
     def create_animal(
         self,
@@ -65,7 +86,7 @@ class AnimalService:
             raise FarmAccessDeniedError
         try:
             row = self._repository.create(animal.model_dump(mode="json"))
-            return AnimalResponse.model_validate(row)
+            return self._to_animal_response(row)
         except AnimalDataAccessError as exc:
             raise AnimalUnavailableError from exc
 
@@ -135,7 +156,7 @@ class AnimalService:
             raise AnimalUnavailableError from exc
         if row is None:
             raise AnimalNotFoundError
-        return AnimalResponse.model_validate(row)
+        return self._to_animal_response(row)
 
     def delete_animal(self, animal_id: UUID, farm_ids: list[str]) -> None:
         self._get_row(animal_id, farm_ids)
@@ -175,6 +196,24 @@ class AnimalService:
         if row is None:
             raise AnimalNotFoundError
         return row
+
+    @staticmethod
+    def _to_animal_response(row: dict[str, object]) -> AnimalResponse:
+        species = row.get("species")
+        if not isinstance(species, dict) or not isinstance(
+            species.get("species_name"), str
+        ):
+            logger.error(
+                "Animal list row is missing its embedded species name "
+                "(animal_id=%s)",
+                row.get("animal_id"),
+            )
+            raise AnimalUnavailableError(
+                "Animal query did not return its species name"
+            )
+        return AnimalResponse.model_validate(
+            {**row, "species_name": species["species_name"]}
+        )
 
     @staticmethod
     def _related_name(

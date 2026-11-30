@@ -1,10 +1,11 @@
 from uuid import UUID
 
-from fastapi import Depends, HTTPException, Response, status
+from fastapi import Depends, HTTPException, Query, Response, status
 
 from app.LivestockRegistry.dto.animal_create import AnimalCreate
 from app.LivestockRegistry.dto.animal_response import (
     AnimalDetailsResponse,
+    AnimalListResponse,
     AnimalResponse,
 )
 from app.LivestockRegistry.dto.animal_update import AnimalUpdate
@@ -26,11 +27,18 @@ class AnimalController:
     def list_animals(
         self,
         farm_id: UUID,
+        page: int = Query(default=1, ge=1),
+        page_size: int = Query(default=10, ge=1, le=50),
         context: AuthenticatedFarmUser = Depends(get_authenticated_farm_user),
         animal_service: AnimalService = Depends(get_animal_service),
-    ) -> list[AnimalResponse]:
+    ) -> AnimalListResponse:
         try:
-            return animal_service.list_animals(farm_id, self._farm_ids(context))
+            return animal_service.list_animals(
+                farm_id,
+                self._farm_ids(context),
+                page,
+                page_size,
+            )
         except FarmAccessDeniedError as exc:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,

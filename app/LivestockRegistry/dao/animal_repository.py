@@ -1,6 +1,15 @@
+import logging
+
 import httpx
 from postgrest.exceptions import APIError
 from supabase import Client
+
+
+_ANIMAL_WITH_SPECIES_SELECT = (
+    "*, species:species!animal_species_id_fkey(species_name)"
+)
+
+logger = logging.getLogger(__name__)
 
 
 class AnimalDataAccessError(Exception):
@@ -11,18 +20,53 @@ class AnimalRepository:
     def __init__(self, client: Client) -> None:
         self._client = client
 
-    def list_by_farms(self, farm_ids: list[str]) -> list[dict[str, object]]:
+    def list_by_farms(
+        self,
+        farm_ids: list[str],
+        page: int,
+        page_size: int,
+    ) -> tuple[list[dict[str, object]], int]:
+        offset = (page - 1) * page_size
         try:
             response = (
                 self._client.table("animal")
-                .select("*")
+                .select(_ANIMAL_WITH_SPECIES_SELECT, count="exact")
                 .in_("farm_id", farm_ids)
                 .order("created_at", desc=True)
+                .range(offset, offset + page_size - 1)
+                .execute()
+            )
+        except APIError as exc:
+            if exc.code == "PGRST103":
+                return self._empty_page_with_total(farm_ids)
+            logger.exception("Animal list query failed")
+            raise AnimalDataAccessError from exc
+        except httpx.HTTPError as exc:
+            logger.exception("Animal list query failed")
+            raise AnimalDataAccessError from exc
+        if response.count is None:
+            logger.error("Animal list query returned no total count")
+            raise AnimalDataAccessError("Animal list query returned no total count")
+        return response.data, response.count
+
+    def _empty_page_with_total(
+        self,
+        farm_ids: list[str],
+    ) -> tuple[list[dict[str, object]], int]:
+        try:
+            response = (
+                self._client.table("animal")
+                .select("animal_id", count="exact", head=True)
+                .in_("farm_id", farm_ids)
                 .execute()
             )
         except (APIError, httpx.HTTPError) as exc:
+            logger.exception("Animal count query failed")
             raise AnimalDataAccessError from exc
-        return response.data
+        if response.count is None:
+            logger.error("Animal count query returned no total count")
+            raise AnimalDataAccessError("Animal count query returned no total count")
+        return [], response.count
 
     def get_by_id(
         self,
@@ -69,7 +113,7 @@ class AnimalRepository:
             response = (
                 self._client.table("animal")
                 .insert(animal_data)
-                .select("*")
+                .select(_ANIMAL_WITH_SPECIES_SELECT)
                 .execute()
             )
         except (APIError, httpx.HTTPError) as exc:
@@ -90,7 +134,7 @@ class AnimalRepository:
                 .update(animal_data)
                 .eq("animal_id", animal_id)
                 .in_("farm_id", farm_ids)
-                .select("*")
+                .select(_ANIMAL_WITH_SPECIES_SELECT)
                 .execute()
             )
         except (APIError, httpx.HTTPError) as exc:

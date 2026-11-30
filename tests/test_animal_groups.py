@@ -6,6 +6,7 @@ from uuid import uuid4
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from postgrest.exceptions import APIError
 
 from app.Authentication.dependencies import AuthenticatedUser
 from app.LivestockRegistry.dao.animal_group_repository import AnimalGroupRepository
@@ -15,6 +16,7 @@ from app.LivestockRegistry.dao.lifecycle_event_repository import (
 )
 from app.LivestockRegistry.dto.animal_group_detail_response import AnimalGroupDetail
 from app.LivestockRegistry.dto.animal_group_schema import (
+    AnimalListResponse,
     AnimalGroupCreate,
     AnimalGroupResponse,
     AnimalGroupUpdate,
@@ -38,6 +40,7 @@ from app.common.dependencies.farm_access import (
     FarmRoleMembership,
     get_authenticated_farm_user,
 )
+from app.common.dto.page_meta_dto import PageMeta
 
 
 def animal_group_row(animal_group_id, farm_id):
@@ -46,6 +49,8 @@ def animal_group_row(animal_group_id, farm_id):
         "animal_group_id": str(animal_group_id),
         "farm_id": str(farm_id),
         "species_id": 1,
+        "species_name": "Cattle",
+        "species": {"species_name": "Cattle"},
         "breed_id": None,
         "group_name": "Herd A",
         "sex": "mixed",
@@ -65,14 +70,29 @@ class AnimalGroupRepositoryTests(unittest.TestCase):
         group_id = str(uuid4())
         row = animal_group_row(group_id, farm_id)
         query = Mock()
-        for method in ("select", "in_", "order", "eq", "insert", "update", "delete"):
+        for method in (
+            "select",
+            "in_",
+            "order",
+            "range",
+            "eq",
+            "insert",
+            "update",
+            "delete",
+        ):
             getattr(query, method).return_value = query
-        query.execute.return_value = SimpleNamespace(data=[row])
+        query.execute.side_effect = [
+            SimpleNamespace(data=[row], count=1),
+            SimpleNamespace(data=[row]),
+            SimpleNamespace(data=[row]),
+            SimpleNamespace(data=[row]),
+            SimpleNamespace(data=[row]),
+        ]
         client = Mock()
         client.table.return_value = query
         repository = AnimalGroupRepository(client)
 
-        self.assertEqual(repository.list_by_farms([farm_id]), [row])
+        self.assertEqual(repository.list_by_farms([farm_id], 1, 10), ([row], 1))
         self.assertEqual(repository.get_by_id(group_id, [farm_id]), row)
         self.assertEqual(repository.create(row), row)
         self.assertEqual(repository.update(group_id, [farm_id], row), row)
@@ -81,6 +101,7 @@ class AnimalGroupRepositoryTests(unittest.TestCase):
         self.assertEqual(client.table.call_count, 5)
         self.assertTrue(all(call.args == ("animal_group",) for call in client.table.call_args_list))
         self.assertIn(unittest.mock.call("farm_id", [farm_id]), query.in_.call_args_list)
+        query.range.assert_called_once_with(0, 9)
         self.assertIn(
             unittest.mock.call("animal_group_id", group_id),
             query.eq.call_args_list,
@@ -106,13 +127,38 @@ class AnimalGroupRepositoryTests(unittest.TestCase):
             [unittest.mock.call("event_date"), unittest.mock.call("created_at")],
         )
 
+    def test_out_of_range_animal_group_page_returns_empty_page_and_total(self) -> None:
+        farm_id = str(uuid4())
+        query = Mock()
+        for method in ("select", "in_", "order", "range"):
+            getattr(query, method).return_value = query
+        query.execute.side_effect = [
+            APIError(
+                {
+                    "message": "Requested range not satisfiable",
+                    "code": "PGRST103",
+                    "details": "An offset of 10 was requested, but there are only 3 rows.",
+                    "hint": None,
+                }
+            ),
+            SimpleNamespace(data=[], count=3),
+        ]
+        client = Mock()
+        client.table.return_value = query
+        repository = AnimalGroupRepository(client)
+
+        self.assertEqual(repository.list_by_farms([farm_id], 2, 10), ([], 3))
+
 
 class AnimalGroupServiceTests(unittest.TestCase):
     def test_list_animal_groups_queries_only_the_requested_farm(self) -> None:
         farm_id = uuid4()
         other_farm_id = uuid4()
         repository = Mock(spec=AnimalGroupRepository)
-        repository.list_by_farms.return_value = []
+        repository.list_by_farms.return_value = (
+            [animal_group_row(uuid4(), farm_id)],
+            12,
+        )
 
         result = AnimalGroupService(
             repository,
@@ -121,10 +167,17 @@ class AnimalGroupServiceTests(unittest.TestCase):
         ).list_animal_groups(
             farm_id,
             [str(farm_id), str(other_farm_id)],
+            2,
+            5,
         )
 
-        self.assertEqual(result, [])
-        repository.list_by_farms.assert_called_once_with([str(farm_id)])
+        self.assertEqual(len(result.data), 1)
+        self.assertEqual(result.data[0].species_name, "Cattle")
+        self.assertEqual(
+            result.meta,
+            PageMeta(page=2, page_size=5, total=12, total_pages=3),
+        )
+        repository.list_by_farms.assert_called_once_with([str(farm_id)], 2, 5)
 
     def test_list_animal_groups_rejects_farms_without_membership(self) -> None:
         repository = Mock(spec=AnimalGroupRepository)
@@ -134,7 +187,7 @@ class AnimalGroupServiceTests(unittest.TestCase):
                 repository,
                 Mock(spec=SpeciesService),
                 Mock(spec=LifecycleEventRepository),
-            ).list_animal_groups(uuid4(), [])
+            ).list_animal_groups(uuid4(), [], 1, 10)
 
         repository.list_by_farms.assert_not_called()
 
@@ -299,17 +352,24 @@ class AnimalGroupControllerTests(unittest.TestCase):
         self.app.dependency_overrides.clear()
 
     def test_list_animal_groups(self) -> None:
-        self.service.list_animal_groups.return_value = []
+        self.service.list_animal_groups.return_value = AnimalListResponse(
+            data=[],
+            meta=PageMeta(page=2, page_size=5, total=12, total_pages=3),
+        )
 
         response = self.client.get(
-            f"/me/animal-groups/{self.farm_id}",
+            f"/me/animal-groups/{self.farm_id}?page=2&page_size=5",
         )
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json(), [])
+        self.assertEqual(response.json()["data"], [])
+        self.assertEqual(response.json()["meta"]["page"], 2)
+        self.assertEqual(response.json()["meta"]["total_pages"], 3)
         self.service.list_animal_groups.assert_called_once_with(
             self.farm_id,
             [str(self.farm_id)],
+            2,
+            5,
         )
 
     def test_list_animal_groups_rejects_farm_without_membership(self) -> None:
@@ -328,6 +388,8 @@ class AnimalGroupControllerTests(unittest.TestCase):
         self.service.list_animal_groups.assert_called_once_with(
             requested_farm_id,
             [str(self.farm_id)],
+            1,
+            10,
         )
 
     def test_create_animal_group(self) -> None:

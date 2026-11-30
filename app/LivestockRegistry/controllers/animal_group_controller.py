@@ -1,9 +1,10 @@
 from uuid import UUID
 
-from fastapi import Depends, HTTPException, Response, status
+from fastapi import Depends, HTTPException, Query, Response, status
 
 from app.LivestockRegistry.dto.animal_group_detail_response import AnimalGroupDetail
 from app.LivestockRegistry.dto.animal_group_schema import (
+    AnimalListResponse,
     AnimalGroupCreate,
     AnimalGroupResponse,
     AnimalGroupUpdate,
@@ -29,13 +30,17 @@ class AnimalGroupController:
     def list_animal_groups(
         self,
         farm_id: UUID,
+        page: int = Query(default=1, ge=1),
+        page_size: int = Query(default=10, ge=1, le=50),
         context: AuthenticatedFarmUser = Depends(get_authenticated_farm_user),
         animal_group_service: AnimalGroupService = Depends(get_animal_group_service),
-    ) -> list[AnimalGroupResponse]:
+    ) -> AnimalListResponse:
         try:
             return animal_group_service.list_animal_groups(
                 farm_id,
                 self._farm_ids(context),
+                page,
+                page_size,
             )
         except AnimalGroupFarmAccessDeniedError as exc:
             raise HTTPException(

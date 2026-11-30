@@ -1,7 +1,11 @@
 from fastapi import APIRouter, status
 
 from app.LivestockRegistry.controllers.animal_controller import AnimalController
-from app.LivestockRegistry.dto.animal_response import AnimalDetailsResponse, AnimalResponse
+from app.LivestockRegistry.dto.animal_response import (
+    AnimalDetailsResponse,
+    AnimalListResponse,
+    AnimalResponse,
+)
 
 router = APIRouter(prefix="/me/animals", tags=["animals"])
 animal_controller = AnimalController()
@@ -10,7 +14,7 @@ router.add_api_route(
     "/{farm_id}",
     animal_controller.list_animals,
     methods=["GET"],
-    response_model=list[AnimalResponse],
+    response_model=AnimalListResponse,
 )
 router.add_api_route(
     "",
