@@ -17,6 +17,12 @@ from app.Farm.FarmInvitations.router.farm_invitation_router import (
     accept_router as farm_invitation_accept_router,
     router as farm_invitation_router,
 )
+from app.FeedAndInventory.FeedStock.router.feed__stock_router import (
+    router as feed_stock_router,
+)
+from app.FeedAndInventory.FeedType.router.feed_type_router import (
+    router as feed_type_router,
+)
 
 load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 frontend_url = os.getenv("FRONTEND_URL", "").strip()
@@ -47,3 +53,5 @@ app.include_router(animal_group_router)
 app.include_router(species_router)
 app.include_router(farm_invitation_router)
 app.include_router(farm_invitation_accept_router)
+app.include_router(feed_stock_router)
+app.include_router(feed_type_router)
