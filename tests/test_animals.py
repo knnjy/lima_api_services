@@ -35,23 +35,27 @@ class AnimalRepositoryTests(unittest.TestCase):
     def test_animal_repository_applies_page_range_and_returns_total(self) -> None:
         farm_id = str(uuid4())
         query = Mock()
-        for method in ("select", "in_", "order", "range"):
+        for method in ("select", "in_", "eq", "order", "range"):
             getattr(query, method).return_value = query
         query.execute.return_value = SimpleNamespace(data=[], count=12)
         client = Mock()
         client.table.return_value = query
         repository = AnimalRepository(client)
 
-        self.assertEqual(repository.list_by_farms([farm_id], 2, 5), ([], 12))
+        self.assertEqual(
+            repository.list_by_farms([farm_id], 1, 2, 5),
+            ([], 12),
+        )
 
         client.table.assert_called_once_with("animal")
         query.range.assert_called_once_with(5, 9)
+        query.eq.assert_called_once_with("species_id", 1)
         self.assertEqual(query.select.call_args.kwargs["count"], "exact")
 
     def test_out_of_range_page_returns_empty_page_and_total(self) -> None:
         farm_id = str(uuid4())
         query = Mock()
-        for method in ("select", "in_", "order", "range"):
+        for method in ("select", "in_", "eq", "order", "range"):
             getattr(query, method).return_value = query
         query.execute.side_effect = [
             APIError(
@@ -68,7 +72,10 @@ class AnimalRepositoryTests(unittest.TestCase):
         client.table.return_value = query
         repository = AnimalRepository(client)
 
-        self.assertEqual(repository.list_by_farms([farm_id], 2, 10), ([], 3))
+        self.assertEqual(
+            repository.list_by_farms([farm_id], 1, 2, 10),
+            ([], 3),
+        )
 
         self.assertEqual(query.execute.call_count, 2)
         self.assertEqual(
@@ -78,6 +85,13 @@ class AnimalRepositoryTests(unittest.TestCase):
         self.assertEqual(
             query.select.call_args_list[-1].kwargs,
             {"count": "exact", "head": True},
+        )
+        self.assertEqual(
+            query.eq.call_args_list,
+            [
+                unittest.mock.call("species_id", 2),
+                unittest.mock.call("species_id", 2),
+            ],
         )
 
 
@@ -114,6 +128,7 @@ class AnimalServiceTests(unittest.TestCase):
             Mock(spec=LifecycleEventRepository),
         ).list_animals(
             farm_id,
+            1,
             [str(farm_id), str(other_farm_id)],
             2,
             5,
@@ -125,7 +140,12 @@ class AnimalServiceTests(unittest.TestCase):
             result.meta,
             PageMeta(page=2, page_size=5, total=12, total_pages=3),
         )
-        repository.list_by_farms.assert_called_once_with([str(farm_id)], 2, 5)
+        repository.list_by_farms.assert_called_once_with(
+            [str(farm_id)],
+            1,
+            2,
+            5,
+        )
 
     def test_list_animals_rejects_farms_without_membership(self) -> None:
         repository = Mock(spec=AnimalRepository)
@@ -134,7 +154,7 @@ class AnimalServiceTests(unittest.TestCase):
             AnimalService(
                 repository,
                 Mock(spec=LifecycleEventRepository),
-            ).list_animals(uuid4(), [], 1, 10)
+            ).list_animals(uuid4(), 1, [], 1, 10)
 
         repository.list_by_farms.assert_not_called()
 
@@ -214,7 +234,7 @@ class AnimalControllerTests(unittest.TestCase):
         )
 
         response = self.client.get(
-            f"/me/animals/{self.farm_id}?page=2&page_size=5"
+            f"/me/animals/{self.farm_id}/species/1?page=2&page_size=5"
         )
 
         self.assertEqual(response.status_code, 200)
@@ -223,6 +243,7 @@ class AnimalControllerTests(unittest.TestCase):
         self.assertEqual(response.json()["meta"]["total_pages"], 3)
         self.service.list_animals.assert_called_once_with(
             self.farm_id,
+            1,
             [str(self.farm_id)],
             2,
             5,
@@ -232,7 +253,9 @@ class AnimalControllerTests(unittest.TestCase):
         self.service.list_animals.side_effect = FarmAccessDeniedError
         requested_farm_id = uuid4()
 
-        response = self.client.get(f"/me/animals/{requested_farm_id}")
+        response = self.client.get(
+            f"/me/animals/{requested_farm_id}/species/1"
+        )
 
         self.assertEqual(response.status_code, 403)
         self.assertEqual(
@@ -241,6 +264,7 @@ class AnimalControllerTests(unittest.TestCase):
         )
         self.service.list_animals.assert_called_once_with(
             requested_farm_id,
+            1,
             [str(self.farm_id)],
             1,
             10,

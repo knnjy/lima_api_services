@@ -23,6 +23,7 @@ class AnimalRepository:
     def list_by_farms(
         self,
         farm_ids: list[str],
+        species_id: int,
         page: int,
         page_size: int,
     ) -> tuple[list[dict[str, object]], int]:
@@ -32,13 +33,14 @@ class AnimalRepository:
                 self._client.table("animal")
                 .select(_ANIMAL_WITH_SPECIES_SELECT, count="exact")
                 .in_("farm_id", farm_ids)
+                .eq("species_id", species_id)
                 .order("created_at", desc=True)
                 .range(offset, offset + page_size - 1)
                 .execute()
             )
         except APIError as exc:
             if exc.code == "PGRST103":
-                return self._empty_page_with_total(farm_ids)
+                return self._empty_page_with_total(farm_ids, species_id)
             logger.exception("Animal list query failed")
             raise AnimalDataAccessError from exc
         except httpx.HTTPError as exc:
@@ -52,12 +54,14 @@ class AnimalRepository:
     def _empty_page_with_total(
         self,
         farm_ids: list[str],
+        species_id: int,
     ) -> tuple[list[dict[str, object]], int]:
         try:
             response = (
                 self._client.table("animal")
                 .select("animal_id", count="exact", head=True)
                 .in_("farm_id", farm_ids)
+                .eq("species_id", species_id)
                 .execute()
             )
         except (APIError, httpx.HTTPError) as exc:

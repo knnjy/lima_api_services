@@ -27,6 +27,7 @@ class AnimalController:
     def list_animals(
         self,
         farm_id: UUID,
+        species_id: int,
         page: int = Query(default=1, ge=1),
         page_size: int = Query(default=10, ge=1, le=50),
         context: AuthenticatedFarmUser = Depends(get_authenticated_farm_user),
@@ -35,6 +36,7 @@ class AnimalController:
         try:
             return animal_service.list_animals(
                 farm_id,
+                species_id,
                 self._farm_ids(context),
                 page,
                 page_size,

@@ -51,6 +51,7 @@ class AnimalService:
     def list_animals(
         self,
         farm_id: UUID,
+        species_id: int,
         farm_ids: list[str],
         page: int,
         page_size: int,
@@ -60,6 +61,7 @@ class AnimalService:
         try:
             rows, total = self._repository.list_by_farms(
                 [str(farm_id)],
+                species_id,
                 page,
                 page_size,
             )
