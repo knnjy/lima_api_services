@@ -39,6 +39,13 @@ accept_router.add_api_route(
     response_model=FarmInvitationResponse,
 )
 
+accept_router.add_api_route(
+    "/decline",
+    invitation_controller.decline_invitation,
+    methods=["POST"],
+    response_model=FarmInvitationResponse,
+)
+
 router.add_api_route(
     "",
     invitation_controller.list_invitations,

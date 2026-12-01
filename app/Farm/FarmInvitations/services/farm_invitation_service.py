@@ -18,6 +18,7 @@ from app.Farm.FarmInvitations.dto.farm_invitation_schema import (
     FarmInvitationAccept,
     FarmInvitationCreate,
     FarmInvitationCreatedResponse,
+    FarmInvitationDecline,
     FarmInvitationListResponse,
     FarmInvitationResponse,
     FarmInvitationTokenResponse,
@@ -275,6 +276,37 @@ class FarmInvitationService:
             )
         return FarmInvitationResponse.model_validate(
             self._include_response_details(accepted_invitation)
+        )
+
+    def decline_invitation(
+        self,
+        invitation: FarmInvitationDecline,
+    ) -> FarmInvitationResponse:
+        token_hash = hashlib.sha256(
+            invitation.invitation_token.encode("utf-8")
+        ).hexdigest()
+        try:
+            result = self._repository.decline_by_token_hash(token_hash)
+        except FarmInvitationDataAccessError as exc:
+            raise FarmInvitationUnavailableError from exc
+
+        result_status = result.get("result")
+        if result_status == "not_found":
+            raise FarmInvitationNotFoundError
+        if result_status == "contact_mismatch":
+            raise FarmInvitationContactMismatchError
+        if result_status in ("expired", "invalid_state"):
+            raise InvalidFarmInvitationStateError(
+                "Farm invitation is expired or no longer pending"
+            )
+
+        declined_invitation = result.get("invitation")
+        if result_status != "declined" or not isinstance(declined_invitation, dict):
+            raise FarmInvitationUnavailableError(
+                "Farm invitation decline returned an invalid response"
+            )
+        return FarmInvitationResponse.model_validate(
+            self._include_response_details(declined_invitation)
         )
 
     def _include_response_details(

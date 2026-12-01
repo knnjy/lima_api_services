@@ -112,6 +112,21 @@ class FarmInvitationRepository:
             )
         return response.data
 
+    def decline_by_token_hash(self, token_hash: str) -> dict[str, object]:
+        try:
+            response = self._client.rpc(
+                "decline_farm_invitation",
+                {"p_token_hash": token_hash},
+            ).execute()
+        except (APIError, httpx.HTTPError) as exc:
+            logger.exception("Farm invitation decline failed")
+            raise FarmInvitationDataAccessError from exc
+        if not isinstance(response.data, dict):
+            raise FarmInvitationDataAccessError(
+                "Farm invitation decline returned an invalid response"
+            )
+        return response.data
+
     def create(self, invitation_data: dict[str, object]) -> dict[str, object]:
         try:
             response = (

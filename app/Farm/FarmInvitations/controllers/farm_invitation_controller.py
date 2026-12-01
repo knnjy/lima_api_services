@@ -8,6 +8,7 @@ from app.Farm.FarmInvitations.dto.farm_invitation_schema import (
     FarmInvitationAccept,
     FarmInvitationCreate,
     FarmInvitationCreatedResponse,
+    FarmInvitationDecline,
     FarmInvitationListResponse,
     FarmInvitationResponse,
     FarmInvitationTokenResponse,
@@ -59,6 +60,31 @@ class FarmInvitationController:
     ) -> FarmInvitationResponse:
         try:
             return invitation_service.accept_invitation(invitation)
+        except FarmInvitationNotFoundError as exc:
+            raise self._not_found_error() from exc
+        except InvalidFarmInvitationStateError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=str(exc),
+            ) from exc
+        except FarmInvitationContactMismatchError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Invitation contact does not match the authenticated user",
+            ) from exc
+        except FarmInvitationUnavailableError as exc:
+            raise self._unavailable_error() from exc
+
+    def decline_invitation(
+        self,
+        invitation: FarmInvitationDecline,
+        _authenticated_user: AuthenticatedUser = Depends(get_authenticated_user),
+        invitation_service: FarmInvitationService = Depends(
+            get_farm_invitation_service
+        ),
+    ) -> FarmInvitationResponse:
+        try:
+            return invitation_service.decline_invitation(invitation)
         except FarmInvitationNotFoundError as exc:
             raise self._not_found_error() from exc
         except InvalidFarmInvitationStateError as exc:

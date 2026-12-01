@@ -8,6 +8,7 @@ from pydantic import BaseModel, EmailStr, Field, model_validator
 InvitationStatus = Literal[
     "pending",
     "accepted",
+    "declined",
     "expired",
     "cancelled",
 ]
@@ -40,6 +41,10 @@ class FarmInvitationCreate(BaseModel):
 
 
 class FarmInvitationAccept(BaseModel):
+    invitation_token: str = Field(min_length=1)
+
+
+class FarmInvitationDecline(BaseModel):
     invitation_token: str = Field(min_length=1)
 
 
