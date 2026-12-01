@@ -7,6 +7,7 @@ from uuid import UUID, uuid4
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from cryptography.fernet import Fernet
 from postgrest.exceptions import APIError
 
 from app.Authentication.dependencies import (
@@ -24,6 +25,7 @@ from app.Farm.FarmInvitations.dto.farm_invitation_schema import (
     FarmInvitationCreatedResponse,
     FarmInvitationListResponse,
     FarmInvitationResponse,
+    FarmInvitationTokenResponse,
 )
 from app.Farm.FarmInvitations.router.farm_invitation_router import (
     accept_router,
@@ -32,6 +34,7 @@ from app.Farm.FarmInvitations.router.farm_invitation_router import (
 from app.Farm.FarmInvitations.services.farm_invitation_service import (
     FarmInvitationAlreadyExistsError,
     FarmInvitationContactMismatchError,
+    FarmInvitationNotFoundError,
     FarmInvitationUnavailableError,
     FarmInvitationService,
 )
@@ -63,6 +66,9 @@ def invitation_row(farm_id, membership_id):
         "accepted_at": None,
         "token_hash": "stored-hash",
     }
+
+
+INVITATION_ENCRYPTION_KEY = Fernet.generate_key().decode("ascii")
 
 
 class FarmInvitationServiceTests(unittest.TestCase):
@@ -98,7 +104,11 @@ class FarmInvitationServiceTests(unittest.TestCase):
         email_service = Mock(spec=EmailService)
         email_service.frontend_url = "https://lima.example"
         email_service.send_email.return_value = "brevo-message-123"
-        service = FarmInvitationService(repository, email_service)
+        service = FarmInvitationService(
+            repository,
+            email_service,
+            INVITATION_ENCRYPTION_KEY,
+        )
 
         result = service.create_invitation(
             farm_id,
@@ -114,6 +124,12 @@ class FarmInvitationServiceTests(unittest.TestCase):
         stored_data = repository.create.call_args.args[0]
         self.assertNotIn("invitation_token", stored_data)
         self.assertNotEqual(stored_data["token_hash"], result.invitation_token)
+        self.assertEqual(
+            Fernet(INVITATION_ENCRYPTION_KEY.encode("ascii")).decrypt(
+                stored_data["token_ciphertext"].encode("ascii")
+            ).decode("utf-8"),
+            result.invitation_token,
+        )
         self.assertEqual(stored_data["invited_by"], str(membership_id))
         self.assertEqual(stored_data["farm_id"], str(farm_id))
         self.assertEqual(result.email_delivery_status, "accepted_by_provider")
@@ -137,7 +153,11 @@ class FarmInvitationServiceTests(unittest.TestCase):
         email_service = Mock(spec=EmailService)
         email_service.frontend_url = "https://lima.example"
         email_service.send_email.side_effect = EmailDeliveryError
-        service = FarmInvitationService(repository, email_service)
+        service = FarmInvitationService(
+            repository,
+            email_service,
+            INVITATION_ENCRYPTION_KEY,
+        )
 
         with self.assertRaises(FarmInvitationUnavailableError):
             service.create_invitation(
@@ -158,7 +178,10 @@ class FarmInvitationServiceTests(unittest.TestCase):
     def test_create_maps_duplicate_phone_to_domain_error(self) -> None:
         repository = Mock()
         repository.create.side_effect = PendingFarmInvitationExistsError
-        service = FarmInvitationService(repository)
+        service = FarmInvitationService(
+            repository,
+            token_encryption_key=INVITATION_ENCRYPTION_KEY,
+        )
 
         with self.assertRaises(FarmInvitationAlreadyExistsError):
             service.create_invitation(
@@ -213,6 +236,62 @@ class FarmInvitationServiceTests(unittest.TestCase):
                 FarmInvitationAccept(invitation_token="one-time-token"),
             )
 
+    def test_get_invitation_token_decrypts_for_matching_recipient(self) -> None:
+        invitation_id = uuid4()
+        token = "one-time-token"
+        repository = Mock(spec=FarmInvitationRepository)
+        repository.get_token_by_id.return_value = {
+            "invitation_id": str(invitation_id),
+            "email": "member@example.com",
+            "phone": None,
+            "status": "pending",
+            "expires_at": (
+                datetime.now(timezone.utc) + timedelta(days=1)
+            ).isoformat(),
+            "token_ciphertext": Fernet(
+                INVITATION_ENCRYPTION_KEY.encode("ascii")
+            ).encrypt(token.encode("utf-8")).decode("ascii"),
+        }
+        service = FarmInvitationService(
+            repository,
+            token_encryption_key=INVITATION_ENCRYPTION_KEY,
+        )
+
+        result = service.get_invitation_token(
+            invitation_id,
+            " MEMBER@example.com ",
+            None,
+        )
+
+        self.assertEqual(result.invitation_id, invitation_id)
+        self.assertEqual(result.invitation_token, token)
+        repository.get_token_by_id.assert_called_once_with(str(invitation_id))
+
+    def test_get_invitation_token_hides_other_recipients(self) -> None:
+        invitation_id = uuid4()
+        repository = Mock(spec=FarmInvitationRepository)
+        repository.get_token_by_id.return_value = {
+            "invitation_id": str(invitation_id),
+            "email": "member@example.com",
+            "phone": None,
+            "status": "pending",
+            "expires_at": (
+                datetime.now(timezone.utc) + timedelta(days=1)
+            ).isoformat(),
+            "token_ciphertext": "not-decrypted",
+        }
+        service = FarmInvitationService(
+            repository,
+            token_encryption_key=INVITATION_ENCRYPTION_KEY,
+        )
+
+        with self.assertRaises(FarmInvitationNotFoundError):
+            service.get_invitation_token(
+                invitation_id,
+                "another@example.com",
+                None,
+            )
+
     def test_repository_accepts_token_hash_through_database_function(self) -> None:
         client = Mock()
         client.rpc.return_value.execute.return_value = SimpleNamespace(
@@ -230,6 +309,34 @@ class FarmInvitationServiceTests(unittest.TestCase):
 
 
 class FarmInvitationRepositoryTests(unittest.TestCase):
+    def test_get_token_by_id_selects_only_token_and_recipient_fields(self) -> None:
+        invitation_id = str(uuid4())
+        row = {
+            "invitation_id": invitation_id,
+            "email": "member@example.com",
+            "phone": None,
+            "status": "pending",
+            "expires_at": datetime.now(timezone.utc).isoformat(),
+            "token_ciphertext": "encrypted-token",
+        }
+        query = Mock()
+        for method in ("select", "eq", "limit"):
+            getattr(query, method).return_value = query
+        query.execute.return_value = SimpleNamespace(data=[row])
+        client = Mock()
+        client.table.return_value = query
+        repository = FarmInvitationRepository(client)
+
+        result = repository.get_token_by_id(invitation_id)
+
+        self.assertEqual(result, row)
+        client.table.assert_called_once_with("farm_invitation")
+        query.select.assert_called_once_with(
+            "invitation_id,email,phone,status,expires_at,token_ciphertext"
+        )
+        query.eq.assert_called_once_with("invitation_id", invitation_id)
+        query.limit.assert_called_once_with(1)
+
     def test_get_farm_name_looks_up_name_by_farm_id(self) -> None:
         client = Mock()
         client.rpc.return_value.execute.return_value = (
@@ -415,6 +522,49 @@ class FarmInvitationControllerTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 403)
         self.service.list_received_invitations.assert_not_called()
+
+    def test_get_invitation_token_uses_authenticated_recipient_contact(self) -> None:
+        invitation_id = uuid4()
+        user = AuthenticatedUser(
+            SimpleNamespace(
+                id=uuid4(),
+                email="member@example.com",
+                phone="+15551234567",
+            ),
+            "access-token",
+        )
+        self.context = AuthenticatedFarmUser(user, self.context.memberships)
+        self.service.get_invitation_token.return_value = (
+            FarmInvitationTokenResponse(
+                invitation_id=invitation_id,
+                invitation_token="one-time-token",
+            )
+        )
+
+        response = self.client.get(f"/invitations/{invitation_id}")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json(),
+            {
+                "invitation_id": str(invitation_id),
+                "invitation_token": "one-time-token",
+            },
+        )
+        self.service.get_invitation_token.assert_called_once_with(
+            invitation_id,
+            "member@example.com",
+            "+15551234567",
+        )
+
+    def test_get_invitation_token_returns_not_found_for_other_recipient(self) -> None:
+        self.service.get_invitation_token.side_effect = (
+            FarmInvitationNotFoundError
+        )
+
+        response = self.client.get(f"/invitations/{uuid4()}")
+
+        self.assertEqual(response.status_code, 404)
 
     def test_create_invitation_uses_owner_membership_id(self) -> None:
         row = invitation_row(self.farm_id, self.membership_id)

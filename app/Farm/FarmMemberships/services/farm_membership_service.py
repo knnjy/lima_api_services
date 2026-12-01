@@ -23,6 +23,12 @@ class FarmMembershipService:
         except FarmMembershipDataAccessError as exc:
             raise FarmMembershipUnavailableError from exc
 
+    def list_by_farm(self, farm_id: str) -> list[dict[str, object]]:
+        try:
+            return self._repository.list_by_farm(farm_id)
+        except FarmMembershipDataAccessError as exc:
+            raise FarmMembershipUnavailableError from exc
+
     def create_membership(
         self, member_data: FarmMembershipCreate
     ) -> dict[str, object]:

@@ -70,6 +70,16 @@ or token verification. Email invitations require `BREVO_API_KEY`, `EMAIL_FROM`,
 and `FRONTEND_URL` in the repository-root `.env` or process environment. The
 sender address in `EMAIL_FROM` must be verified in Brevo.
 
+Farm invitation token retrieval and creation also require
+`FARM_INVITATION_ENCRYPTION_KEY`, a Fernet key. Generate one with
+`python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`
+and store it securely in the repository-root `.env` or process environment.
+Keep this key stable; rotating it requires re-encrypting stored invitation
+tokens. Apply
+[`resources/database/migration/07_Add_Encrypted_Farm_Invitation_Token.sql`](./resources/database/migration/07_Add_Encrypted_Farm_Invitation_Token.sql)
+to add encrypted token storage. Tokens created before this migration cannot be
+retrieved from storage.
+
 ## Authentication API
 
 The authentication router is registered by `app/main.py`.

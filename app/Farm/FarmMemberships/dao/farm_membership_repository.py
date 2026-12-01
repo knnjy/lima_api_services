@@ -34,6 +34,21 @@ class FarmMembershipRepository:
 
         return response.data
 
+    def list_by_farm(self, farm_id: str) -> list[dict[str, object]]:
+        try:
+            response = (
+                self._client.table("farm_membership")
+                .select("*")
+                .eq("farm_id", farm_id)
+                .order("joined_at")
+                .execute()
+            )
+        except (APIError, httpx.HTTPError) as exc:
+            logger.exception("Farm member list query failed")
+            raise FarmMembershipDataAccessError from exc
+
+        return response.data
+
     def farm_exists(self, farm_id: str) -> bool:
         try:
             response = (

@@ -17,6 +17,9 @@ from app.Farm.FarmInvitations.router.farm_invitation_router import (
     accept_router as farm_invitation_accept_router,
     router as farm_invitation_router,
 )
+from app.Farm.FarmSettings.router.farm_settings_router import (
+    router as farm_settings_router,
+)
 from app.FeedAndInventory.FeedStock.router.feed__stock_router import (
     router as feed_stock_router,
 )
@@ -65,6 +68,7 @@ app.include_router(animal_group_router)
 app.include_router(species_router)
 app.include_router(farm_invitation_router)
 app.include_router(farm_invitation_accept_router)
+app.include_router(farm_settings_router)
 app.include_router(feed_stock_router)
 app.include_router(feed_type_router)
 app.include_router(health_observation_router)
