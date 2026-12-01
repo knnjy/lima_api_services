@@ -78,6 +78,25 @@ class FarmInvitationRepository:
             raise FarmInvitationDataAccessError from exc
         return response.data[0] if response.data else None
 
+    def get_token_by_id(
+        self,
+        invitation_id: str,
+    ) -> dict[str, object] | None:
+        try:
+            response = (
+                self._client.table("farm_invitation")
+                .select(
+                    "invitation_id,email,phone,status,expires_at,token_ciphertext"
+                )
+                .eq("invitation_id", invitation_id)
+                .limit(1)
+                .execute()
+            )
+        except (APIError, httpx.HTTPError) as exc:
+            logger.exception("Farm invitation token lookup failed")
+            raise FarmInvitationDataAccessError from exc
+        return response.data[0] if response.data else None
+
     def accept_by_token_hash(self, token_hash: str) -> dict[str, object]:
         try:
             response = self._client.rpc(

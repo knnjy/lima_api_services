@@ -10,6 +10,7 @@ from app.Farm.FarmInvitations.dto.farm_invitation_schema import (
     FarmInvitationCreatedResponse,
     FarmInvitationListResponse,
     FarmInvitationResponse,
+    FarmInvitationTokenResponse,
 )
 from app.Farm.FarmInvitations.services.farm_invitation_service import (
     FarmInvitationAlreadyExistsError,
@@ -70,6 +71,25 @@ class FarmInvitationController:
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Invitation contact does not match the authenticated user",
             ) from exc
+        except FarmInvitationUnavailableError as exc:
+            raise self._unavailable_error() from exc
+
+    def get_invitation_token(
+        self,
+        invitation_id: UUID,
+        authenticated_user: AuthenticatedUser = Depends(get_authenticated_user),
+        invitation_service: FarmInvitationService = Depends(
+            get_farm_invitation_service
+        ),
+    ) -> FarmInvitationTokenResponse:
+        try:
+            return invitation_service.get_invitation_token(
+                invitation_id,
+                authenticated_user.user.email,
+                authenticated_user.user.phone,
+            )
+        except FarmInvitationNotFoundError as exc:
+            raise self._not_found_error() from exc
         except FarmInvitationUnavailableError as exc:
             raise self._unavailable_error() from exc
 

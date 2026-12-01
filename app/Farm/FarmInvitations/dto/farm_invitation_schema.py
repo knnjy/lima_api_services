@@ -43,6 +43,11 @@ class FarmInvitationAccept(BaseModel):
     invitation_token: str = Field(min_length=1)
 
 
+class FarmInvitationTokenResponse(BaseModel):
+    invitation_id: UUID
+    invitation_token: str
+
+
 class FarmInvitationResponse(BaseModel):
     invitation_id: UUID
     farm_id: UUID

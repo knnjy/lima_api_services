@@ -8,6 +8,7 @@ from app.Farm.FarmInvitations.dto.farm_invitation_schema import (
     FarmInvitationCreatedResponse,
     FarmInvitationListResponse,
     FarmInvitationResponse,
+    FarmInvitationTokenResponse,
 )
 
 router = APIRouter(
@@ -22,6 +23,13 @@ accept_router.add_api_route(
     invitation_controller.list_received_invitations,
     methods=["GET"],
     response_model=FarmInvitationListResponse,
+)
+
+accept_router.add_api_route(
+    "/{invitation_id}",
+    invitation_controller.get_invitation_token,
+    methods=["GET"],
+    response_model=FarmInvitationTokenResponse,
 )
 
 accept_router.add_api_route(

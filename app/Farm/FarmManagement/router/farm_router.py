@@ -41,3 +41,11 @@ router.add_api_route(
     methods=["DELETE"],
     status_code=status.HTTP_204_NO_CONTENT,
 )
+
+
+# router.add_api_route(
+#     "/{farm_id}/profiles",
+#     farm_controller.list_farm_profiles,
+#     methods=["GET"],
+#     response_model=FarmListResponse,
+# )

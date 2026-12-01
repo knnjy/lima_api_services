@@ -1,7 +1,11 @@
 import hashlib
+import os
 import secrets
+from datetime import datetime, timezone
 from html import escape
 from uuid import UUID
+
+from cryptography.fernet import Fernet, InvalidToken
 
 from app.common.services.email_service import EmailDeliveryError, EmailService
 from app.Farm.FarmInvitations.dao.farm_invitation_repository import (
@@ -16,6 +20,7 @@ from app.Farm.FarmInvitations.dto.farm_invitation_schema import (
     FarmInvitationCreatedResponse,
     FarmInvitationListResponse,
     FarmInvitationResponse,
+    FarmInvitationTokenResponse,
 )
 from app.Farm.FarmManagement.services.farm_service import FARM_ROLE_NAMES
 
@@ -45,9 +50,11 @@ class FarmInvitationService:
         self,
         repository: FarmInvitationRepository,
         email_service: EmailService | None = None,
+        token_encryption_key: str | None = None,
     ) -> None:
         self._repository = repository
         self._email_service = email_service
+        self._token_encryption_key = token_encryption_key
 
     def list_invitations(self, farm_id: UUID) -> list[CreatedInvitationResponse]:
         try:
@@ -79,6 +86,7 @@ class FarmInvitationService:
         invited_by: str,
         invitation: FarmInvitationCreate,
     ) -> FarmInvitationCreatedResponse:
+        cipher = self._get_token_cipher()
         email_service = None
         if invitation.email:
             email_service = self._email_service or EmailService()
@@ -95,6 +103,9 @@ class FarmInvitationService:
                 "invited_by": invited_by,
                 "status": "pending",
                 "token_hash": hashlib.sha256(token.encode("utf-8")).hexdigest(),
+                "token_ciphertext": cipher.encrypt(
+                    token.encode("utf-8")
+                ).decode("ascii"),
             }
         )
         try:
@@ -160,6 +171,67 @@ class FarmInvitationService:
                 }
             )
         return created_invitation
+
+    def get_invitation_token(
+        self,
+        invitation_id: UUID,
+        email: str | None,
+        phone: str | None,
+    ) -> FarmInvitationTokenResponse:
+        try:
+            row = self._repository.get_token_by_id(str(invitation_id))
+        except FarmInvitationDataAccessError as exc:
+            raise FarmInvitationUnavailableError from exc
+        if row is None or row.get("status") != "pending":
+            raise FarmInvitationNotFoundError
+
+        invited_email = row.get("email")
+        invited_phone = row.get("phone")
+        email_matches = (
+            isinstance(email, str)
+            and isinstance(invited_email, str)
+            and email.strip().lower() == invited_email.strip().lower()
+        )
+        phone_matches = (
+            isinstance(phone, str)
+            and isinstance(invited_phone, str)
+            and phone.strip() == invited_phone.strip()
+        )
+        if not (email_matches or phone_matches):
+            raise FarmInvitationNotFoundError
+
+        expires_at = row.get("expires_at")
+        try:
+            expiration = datetime.fromisoformat(
+                str(expires_at).replace("Z", "+00:00")
+            )
+        except ValueError as exc:
+            raise FarmInvitationUnavailableError(
+                "Farm invitation returned an invalid expiration time"
+            ) from exc
+        if expiration.tzinfo is None:
+            raise FarmInvitationUnavailableError(
+                "Farm invitation returned an expiration time without a timezone"
+            )
+        if expiration <= datetime.now(timezone.utc):
+            raise FarmInvitationNotFoundError
+
+        ciphertext = row.get("token_ciphertext")
+        if not isinstance(ciphertext, str) or not ciphertext:
+            raise FarmInvitationNotFoundError
+        try:
+            token = self._get_token_cipher().decrypt(
+                ciphertext.encode("ascii")
+            ).decode("utf-8")
+        except (InvalidToken, UnicodeError) as exc:
+            raise FarmInvitationUnavailableError(
+                "Farm invitation token could not be decrypted"
+            ) from exc
+
+        return FarmInvitationTokenResponse(
+            invitation_id=invitation_id,
+            invitation_token=token,
+        )
 
     def cancel_invitation(self, farm_id: UUID, invitation_id: UUID) -> None:
         current = self._get_row(farm_id, invitation_id)
@@ -246,3 +318,19 @@ class FarmInvitationService:
         if row is None:
             raise FarmInvitationNotFoundError
         return row
+
+    def _get_token_cipher(self) -> Fernet:
+        encryption_key = (
+            self._token_encryption_key
+            or os.getenv("FARM_INVITATION_ENCRYPTION_KEY")
+        )
+        if not encryption_key:
+            raise FarmInvitationUnavailableError(
+                "FARM_INVITATION_ENCRYPTION_KEY is required"
+            )
+        try:
+            return Fernet(encryption_key.encode("ascii"))
+        except (ValueError, UnicodeError) as exc:
+            raise FarmInvitationUnavailableError(
+                "FARM_INVITATION_ENCRYPTION_KEY must be a valid Fernet key"
+            ) from exc
