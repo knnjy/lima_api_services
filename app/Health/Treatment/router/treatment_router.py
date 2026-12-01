@@ -1,4 +1,4 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, status
 
 from app.Health.Treatment.controllers.treatment_controller import (
     TreatmentController,
@@ -8,12 +8,20 @@ from app.Health.Treatment.dto.treatment_schema import (
     TreatmentLogResponse,
     TreatmentScheduleListResponse,
     TreatmentScheduleResponse,
+    TreatmentScheduleStatusUpdateResponse,
 )
 
 
 router = APIRouter(prefix="/me/health", tags=["treatment"])
 treatment_controller = TreatmentController()
 
+router.add_api_route(
+    "/treatment-schedules/farms/{farm_id}",
+    treatment_controller.create_schedule,
+    methods=["POST"],
+    response_model=TreatmentScheduleResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 router.add_api_route(
     "/treatment-schedules/farms/{farm_id}",
     treatment_controller.list_schedules,
@@ -26,6 +34,13 @@ router.add_api_route(
     methods=["GET"],
     response_model=TreatmentScheduleResponse,
 )
+router.add_api_route(
+    "/treatment-schedules/farms/{farm_id}/{treatment_schedule_id}/status",
+    treatment_controller.update_schedule_status,
+    methods=["POST"],
+    response_model=TreatmentScheduleStatusUpdateResponse,
+)
+
 router.add_api_route(
     "/treatments/farms/{farm_id}",
     treatment_controller.list_logs,

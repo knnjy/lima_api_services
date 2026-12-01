@@ -23,6 +23,7 @@ from app.Farm.FarmInvitations.dto.farm_invitation_schema import (
     FarmInvitationAccept,
     FarmInvitationCreate,
     FarmInvitationCreatedResponse,
+    FarmInvitationDecline,
     FarmInvitationListResponse,
     FarmInvitationResponse,
     FarmInvitationTokenResponse,
@@ -236,6 +237,33 @@ class FarmInvitationServiceTests(unittest.TestCase):
                 FarmInvitationAccept(invitation_token="one-time-token"),
             )
 
+    def test_decline_hashes_token_and_returns_declined_invitation(self) -> None:
+        token = "one-time-token"
+        farm_id = uuid4()
+        row = invitation_row(farm_id, uuid4())
+        declined_row = {
+            **row,
+            "status": "declined",
+        }
+        repository = Mock(spec=FarmInvitationRepository)
+        repository.decline_by_token_hash.return_value = {
+            "result": "declined",
+            "invitation": declined_row,
+        }
+        repository.get_farm_name.return_value = "Green Farm"
+        service = FarmInvitationService(repository)
+
+        result = service.decline_invitation(
+            FarmInvitationDecline(invitation_token=token),
+        )
+
+        self.assertEqual(result.status, "declined")
+        self.assertEqual(result.farm_id, farm_id)
+        repository.decline_by_token_hash.assert_called_once_with(
+            hashlib.sha256(token.encode("utf-8")).hexdigest()
+        )
+        repository.get_farm_name.assert_called_once_with(str(farm_id))
+
     def test_get_invitation_token_decrypts_for_matching_recipient(self) -> None:
         invitation_id = uuid4()
         token = "one-time-token"
@@ -304,6 +332,21 @@ class FarmInvitationServiceTests(unittest.TestCase):
         self.assertEqual(result, {"result": "not_found"})
         client.rpc.assert_called_once_with(
             "accept_farm_invitation",
+            {"p_token_hash": "token-hash"},
+        )
+
+    def test_repository_declines_token_hash_through_database_function(self) -> None:
+        client = Mock()
+        client.rpc.return_value.execute.return_value = SimpleNamespace(
+            data={"result": "not_found"}
+        )
+        repository = FarmInvitationRepository(client)
+
+        result = repository.decline_by_token_hash("token-hash")
+
+        self.assertEqual(result, {"result": "not_found"})
+        client.rpc.assert_called_once_with(
+            "decline_farm_invitation",
             {"p_token_hash": "token-hash"},
         )
 
@@ -695,5 +738,29 @@ class FarmInvitationControllerTests(unittest.TestCase):
         self.assertEqual(
             call_args[0],
             FarmInvitationAccept(invitation_token="one-time-token"),
+        )
+        self.assertEqual(len(call_args), 1)
+
+    def test_decline_invitation_uses_authenticated_user(self) -> None:
+        invitation = FarmInvitationResponse.model_validate(
+            {
+                **invitation_row(self.farm_id, self.membership_id),
+                "status": "declined",
+                "accepted_at": None,
+            }
+        )
+        self.service.decline_invitation.return_value = invitation
+
+        response = self.client.post(
+            "/invitations/decline",
+            json={"invitation_token": "one-time-token"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["status"], "declined")
+        call_args = self.service.decline_invitation.call_args.args
+        self.assertEqual(
+            call_args[0],
+            FarmInvitationDecline(invitation_token="one-time-token"),
         )
         self.assertEqual(len(call_args), 1)

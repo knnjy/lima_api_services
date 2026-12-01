@@ -7,14 +7,23 @@ from app.Health.Treatment.dto.treatment_schema import (
     TreatmentLogListResponse,
     TreatmentLogResponse,
     TreatmentLogStatus,
+    TreatmentScheduleCreate,
     TreatmentScheduleListResponse,
     TreatmentScheduleResponse,
     TreatmentScheduleStatus,
+    TreatmentScheduleStatusUpdate,
+    TreatmentScheduleStatusUpdateResponse,
     TreatmentType,
 )
 from app.Health.Treatment.services.treatment_service import (
+    TreatmentScheduleAlreadyUpdatedError,
     TreatmentFarmAccessDeniedError,
+    TreatmentMembershipUnavailableError,
     TreatmentNotFoundError,
+    TreatmentOwnerRequiredError,
+    TreatmentScheduleInvalidError,
+    TreatmentScheduleUpdateDeniedError,
+    TreatmentScheduleUpdateNotFoundError,
     TreatmentService,
     TreatmentUnavailableError,
 )
@@ -28,6 +37,38 @@ from app.common.dependencies.farm_access import (
 
 
 class TreatmentController:
+    def create_schedule(
+        self,
+        farm_id: UUID,
+        schedule: TreatmentScheduleCreate,
+        context: AuthenticatedFarmUser = Depends(get_authenticated_farm_user),
+        treatment_service: TreatmentService = Depends(get_treatment_service),
+    ) -> TreatmentScheduleResponse:
+        try:
+            return treatment_service.create_schedule(
+                farm_id,
+                schedule,
+                context.memberships,
+            )
+        except TreatmentFarmAccessDeniedError as exc:
+            raise self._farm_access_error() from exc
+        except TreatmentOwnerRequiredError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Only farm owners can create treatment schedules",
+            ) from exc
+        except TreatmentMembershipUnavailableError as exc:
+            raise self._unavailable_error(
+                "Farm owner membership is missing its identifier"
+            ) from exc
+        except TreatmentScheduleInvalidError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="Treatment schedule references invalid farm data",
+            ) from exc
+        except TreatmentUnavailableError as exc:
+            raise self._unavailable_error() from exc
+
     def list_schedules(
         self,
         farm_id: UUID,
@@ -88,6 +129,46 @@ class TreatmentController:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail=str(exc),
+            ) from exc
+        except TreatmentUnavailableError as exc:
+            raise self._unavailable_error() from exc
+
+    def update_schedule_status(
+        self,
+        farm_id: UUID,
+        treatment_schedule_id: UUID,
+        update: TreatmentScheduleStatusUpdate,
+        context: AuthenticatedFarmUser = Depends(get_authenticated_farm_user),
+        treatment_service: TreatmentService = Depends(get_treatment_service),
+    ) -> TreatmentScheduleStatusUpdateResponse:
+        try:
+            return treatment_service.update_schedule_status(
+                farm_id,
+                treatment_schedule_id,
+                update,
+                [membership.farm_id for membership in context.memberships],
+            )
+        except TreatmentFarmAccessDeniedError as exc:
+            raise self._farm_access_error() from exc
+        except TreatmentScheduleUpdateDeniedError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You do not have permission to update this treatment schedule",
+            ) from exc
+        except TreatmentScheduleUpdateNotFoundError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Treatment schedule not found",
+            ) from exc
+        except TreatmentScheduleAlreadyUpdatedError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Treatment schedule has already been completed",
+            ) from exc
+        except TreatmentScheduleInvalidError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="Treatment schedule update contains invalid data",
             ) from exc
         except TreatmentUnavailableError as exc:
             raise self._unavailable_error() from exc

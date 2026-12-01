@@ -150,6 +150,18 @@ transaction. Invalid tokens return `404`, contact mismatches return `403`,
 expired or already-used invitations return `422`, and database errors return
 `503`.
 
+An authenticated invitee declines an invitation with
+`POST /invitations/decline` using the same invitation token payload:
+
+```json
+{"invitation_token": "the-one-time-token"}
+```
+
+The decline response contains the invitation with status `declined`. It uses
+the same contact matching and error behavior as acceptance. Apply
+[`resources/database/migration/08_Decline_Farm_Invitation.sql`](./resources/database/migration/08_Decline_Farm_Invitation.sql)
+before using this endpoint.
+
 ## Farm API
 
 Farm CRUD uses `GET /farms` and `POST /farms`, plus

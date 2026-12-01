@@ -32,6 +32,26 @@ class TreatmentDataAccessError(Exception):
     pass
 
 
+class TreatmentSchedulePermissionError(Exception):
+    pass
+
+
+class TreatmentScheduleConstraintError(Exception):
+    pass
+
+
+class TreatmentScheduleUpdatePermissionError(Exception):
+    pass
+
+
+class TreatmentScheduleNotFoundError(Exception):
+    pass
+
+
+class TreatmentScheduleAlreadyUpdatedError(Exception):
+    pass
+
+
 class TreatmentRepository:
     def __init__(self, client: Client) -> None:
         self._client = client
@@ -108,6 +128,84 @@ class TreatmentRepository:
             logger.exception("Treatment schedule lookup failed")
             raise TreatmentDataAccessError from exc
         return response.data[0] if response.data else None
+
+    def create_schedule(
+        self,
+        schedule_data: dict[str, object],
+    ) -> dict[str, object]:
+        try:
+            response = (
+                self._client.table("treatment_schedule")
+                .insert(schedule_data)
+                .select("*")
+                .execute()
+            )
+        except APIError as exc:
+            if exc.code == "42501":
+                raise TreatmentSchedulePermissionError from exc
+            if exc.code in {"23502", "23503", "23514"}:
+                raise TreatmentScheduleConstraintError from exc
+            logger.exception("Treatment schedule creation failed")
+            raise TreatmentDataAccessError from exc
+        except httpx.HTTPError as exc:
+            logger.exception("Treatment schedule creation failed")
+            raise TreatmentDataAccessError from exc
+
+        if not response.data:
+            logger.error("Treatment schedule insert returned no row")
+            raise TreatmentDataAccessError(
+                "Treatment schedule insert returned no row"
+            )
+        return response.data[0]
+
+    def update_schedule_status(
+        self,
+        farm_id: str,
+        treatment_schedule_id: UUID,
+        update_data: dict[str, object],
+    ) -> dict[str, object]:
+        try:
+            response = self._client.rpc(
+                "update_treatment_schedule_status",
+                {
+                    "p_farm_id": farm_id,
+                    "p_treatment_schedule_id": str(treatment_schedule_id),
+                    "p_status": update_data["status"],
+                    "p_medicine_id": update_data.get("medicine_id"),
+                    "p_head_count_treated": update_data.get(
+                        "head_count_treated"
+                    ),
+                    "p_administered_at": update_data.get("administered_at"),
+                    "p_withdrawal_end_date": update_data.get(
+                        "withdrawal_end_date"
+                    ),
+                    "p_dosage": update_data.get("dosage"),
+                    "p_remarks": update_data.get("remarks"),
+                },
+            ).execute()
+        except APIError as exc:
+            if exc.code == "42501":
+                raise TreatmentScheduleUpdatePermissionError from exc
+            if exc.code == "P0002":
+                raise TreatmentScheduleNotFoundError from exc
+            if exc.code == "23505":
+                raise TreatmentScheduleAlreadyUpdatedError from exc
+            if exc.code in {"22023", "23502", "23503", "23514"}:
+                raise TreatmentScheduleConstraintError from exc
+            logger.exception("Treatment schedule status update failed")
+            raise TreatmentDataAccessError from exc
+        except httpx.HTTPError as exc:
+            logger.exception("Treatment schedule status update failed")
+            raise TreatmentDataAccessError from exc
+
+        if not isinstance(response.data, dict):
+            logger.error(
+                "Treatment schedule status update returned an invalid response"
+            )
+            raise TreatmentDataAccessError(
+                "Treatment schedule status update returned an invalid response"
+            )
+        return response.data
 
     def list_logs(
         self,

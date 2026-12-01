@@ -5,12 +5,45 @@ from uuid import uuid4
 from pydantic import ValidationError
 
 from app.Health.HealthReport.dto.health_observation_schema import (
+    HealthObservationCreate,
     HealthObservationListResponse,
     HealthObservationResponse,
 )
 
 
 class HealthObservationSchemaTests(unittest.TestCase):
+    def test_create_requires_exactly_one_target_and_forbids_server_fields(self) -> None:
+        with self.assertRaises(ValidationError):
+            HealthObservationCreate(
+                severity="moderate",
+                affected_count=2,
+            )
+
+        with self.assertRaises(ValidationError):
+            HealthObservationCreate(
+                animal_id=uuid4(),
+                animal_group_id=uuid4(),
+                severity="moderate",
+            )
+
+        with self.assertRaises(ValidationError):
+            HealthObservationCreate(
+                animal_id=uuid4(),
+                farm_id=uuid4(),
+                observed_at=datetime.now(timezone.utc),
+            )
+
+    def test_create_rejects_duplicate_symptom_ids(self) -> None:
+        symptom_id = uuid4()
+        with self.assertRaises(ValidationError):
+            HealthObservationCreate(
+                animal_id=uuid4(),
+                symptoms=[
+                    {"symptom_id": symptom_id},
+                    {"symptom_id": symptom_id},
+                ],
+            )
+
     def test_response_schema_matches_observation_row_and_page_meta(self) -> None:
         farm_id = uuid4()
         observation_id = uuid4()

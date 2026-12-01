@@ -3,18 +3,27 @@ from uuid import UUID
 
 from app.Health.Treatment.dao.treatment_repository import (
     TreatmentDataAccessError,
+    TreatmentScheduleAlreadyUpdatedError as ScheduleAlreadyUpdatedRepoError,
     TreatmentRepository,
+    TreatmentScheduleConstraintError,
+    TreatmentScheduleNotFoundError,
+    TreatmentSchedulePermissionError,
+    TreatmentScheduleUpdatePermissionError,
 )
 from app.Health.Treatment.dto.treatment_schema import (
     TreatmentLogListResponse,
     TreatmentLogResponse,
     TreatmentLogStatus,
+    TreatmentScheduleCreate,
     TreatmentScheduleListResponse,
     TreatmentScheduleResponse,
     TreatmentScheduleStatus,
+    TreatmentScheduleStatusUpdate,
+    TreatmentScheduleStatusUpdateResponse,
     TreatmentType,
 )
 from app.common.dto.page_meta_dto import PageMeta
+from app.common.dependencies.farm_access import FarmRoleMembership
 
 
 class TreatmentUnavailableError(Exception):
@@ -29,9 +38,95 @@ class TreatmentNotFoundError(Exception):
     pass
 
 
+class TreatmentOwnerRequiredError(Exception):
+    pass
+
+
+class TreatmentMembershipUnavailableError(Exception):
+    pass
+
+
+class TreatmentScheduleInvalidError(Exception):
+    pass
+
+
+class TreatmentScheduleUpdateDeniedError(Exception):
+    pass
+
+
+class TreatmentScheduleUpdateNotFoundError(Exception):
+    pass
+
+
+class TreatmentScheduleAlreadyUpdatedError(Exception):
+    pass
+
+
 class TreatmentService:
     def __init__(self, repository: TreatmentRepository) -> None:
         self._repository = repository
+
+    def create_schedule(
+        self,
+        farm_id: UUID,
+        schedule: TreatmentScheduleCreate,
+        memberships: list[FarmRoleMembership],
+    ) -> TreatmentScheduleResponse:
+        farm_id_string = str(farm_id)
+        membership = next(
+            (
+                item
+                for item in memberships
+                if item.farm_id == farm_id_string
+            ),
+            None,
+        )
+        if membership is None:
+            raise TreatmentFarmAccessDeniedError
+        if membership.role_id != "1":
+            raise TreatmentOwnerRequiredError
+        if membership.membership_id is None:
+            raise TreatmentMembershipUnavailableError
+
+        schedule_data = schedule.model_dump(mode="json")
+        schedule_data["farm_id"] = farm_id_string
+        schedule_data["created_by"] = membership.membership_id
+        try:
+            row = self._repository.create_schedule(schedule_data)
+        except TreatmentSchedulePermissionError as exc:
+            raise TreatmentOwnerRequiredError from exc
+        except TreatmentScheduleConstraintError as exc:
+            raise TreatmentScheduleInvalidError from exc
+        except TreatmentDataAccessError as exc:
+            raise TreatmentUnavailableError from exc
+
+        return TreatmentScheduleResponse.model_validate(row)
+
+    def update_schedule_status(
+        self,
+        farm_id: UUID,
+        treatment_schedule_id: UUID,
+        update: TreatmentScheduleStatusUpdate,
+        farm_ids: list[str],
+    ) -> TreatmentScheduleStatusUpdateResponse:
+        self._ensure_farm_access(farm_id, farm_ids)
+        try:
+            result = self._repository.update_schedule_status(
+                str(farm_id),
+                treatment_schedule_id,
+                update.model_dump(mode="json"),
+            )
+        except TreatmentScheduleUpdatePermissionError as exc:
+            raise TreatmentScheduleUpdateDeniedError from exc
+        except TreatmentScheduleNotFoundError as exc:
+            raise TreatmentScheduleUpdateNotFoundError from exc
+        except ScheduleAlreadyUpdatedRepoError as exc:
+            raise TreatmentScheduleAlreadyUpdatedError from exc
+        except TreatmentScheduleConstraintError as exc:
+            raise TreatmentScheduleInvalidError from exc
+        except TreatmentDataAccessError as exc:
+            raise TreatmentUnavailableError from exc
+        return TreatmentScheduleStatusUpdateResponse.model_validate(result)
 
     def list_schedules(
         self,
