@@ -106,6 +106,7 @@ class AnimalGroupRepository:
                 .execute()
             )
         except (APIError, httpx.HTTPError) as exc:
+            logger.exception("Animal-group lookup query failed")
             raise AnimalGroupDataAccessError from exc
         return response.data[0] if response.data else None
 
@@ -139,6 +140,7 @@ class AnimalGroupRepository:
                 .execute()
             )
         except (APIError, httpx.HTTPError) as exc:
+            logger.exception("Animal-group update query failed")
             raise AnimalGroupDataAccessError from exc
         return response.data[0] if response.data else None
 
