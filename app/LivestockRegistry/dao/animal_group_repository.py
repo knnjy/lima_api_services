@@ -20,6 +20,26 @@ class AnimalGroupRepository:
     def __init__(self, client: Client) -> None:
         self._client = client
 
+    def species_counts_by_farm(
+        self,
+        farm_id: str,
+    ) -> list[dict[str, object]]:
+        try:
+            response = (
+                self._client.table("animal_group_species_counts")
+                .select(
+                    "species_id,animal_count,animal_group_count,"
+                    "total_animal_count,total_animal_group_count"
+                )
+                .eq("farm_id", farm_id)
+                .order("species_id")
+                .execute()
+            )
+        except (APIError, httpx.HTTPError) as exc:
+            logger.exception("Animal-group species-count query failed")
+            raise AnimalGroupDataAccessError from exc
+        return response.data
+
     def list_by_farms(
         self,
         farm_ids: list[str],

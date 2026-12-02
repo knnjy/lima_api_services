@@ -1,9 +1,17 @@
+import logging
+
 import httpx
 from postgrest.exceptions import APIError
 from supabase import Client
 
+logger = logging.getLogger(__name__)
+
 
 class LifecycleEventDataAccessError(Exception):
+    pass
+
+
+class LifecycleEventConflictError(Exception):
     pass
 
 
@@ -41,3 +49,28 @@ class LifecycleEventRepository:
         except (APIError, httpx.HTTPError) as exc:
             raise LifecycleEventDataAccessError from exc
         return response.data
+
+    def create_for_animal(
+        self,
+        event_data: dict[str, object],
+    ) -> dict[str, object]:
+        try:
+            response = (
+                self._client.table("lifecycle_event")
+                .insert(event_data)
+                .select("*")
+                .execute()
+            )
+        except APIError as exc:
+            if exc.code == "P0001":
+                raise LifecycleEventConflictError from exc
+            logger.exception("Animal lifecycle event insert failed")
+            raise LifecycleEventDataAccessError from exc
+        except httpx.HTTPError as exc:
+            logger.exception("Animal lifecycle event insert failed")
+            raise LifecycleEventDataAccessError from exc
+        if not response.data:
+            raise LifecycleEventDataAccessError(
+                "Animal lifecycle event insert returned no row"
+            )
+        return response.data[0]

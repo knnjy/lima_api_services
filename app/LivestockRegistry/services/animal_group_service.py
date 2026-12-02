@@ -18,6 +18,10 @@ from app.LivestockRegistry.dto.animal_group_schema import (
     AnimalGroupResponse,
     AnimalGroupUpdate,
 )
+from app.LivestockRegistry.dto.species_animal_counts import (
+    AnimalGroupSpeciesCountResponse,
+    SpeciesAnimalGroupCount,
+)
 from app.LivestockRegistry.services.species_service import (
     SpeciesNotFoundError,
     SpeciesService,
@@ -84,6 +88,35 @@ class AnimalGroupService:
                 page_size=page_size,
                 total=total,
                 total_pages=total_pages,
+            ),
+        )
+
+    def get_species_counts(
+        self,
+        farm_id: UUID,
+        farm_ids: list[str],
+    ) -> AnimalGroupSpeciesCountResponse:
+        if str(farm_id) not in farm_ids:
+            raise AnimalGroupFarmAccessDeniedError
+        try:
+            rows = self._repository.species_counts_by_farm(str(farm_id))
+        except AnimalGroupDataAccessError as exc:
+            raise AnimalGroupUnavailableError from exc
+
+        return AnimalGroupSpeciesCountResponse(
+            data=[
+                SpeciesAnimalGroupCount(
+                    species_id=int(row["species_id"]),
+                    animal_count=int(row["animal_count"]),
+                    animal_group_count=int(row["animal_group_count"]),
+                )
+                for row in rows
+            ],
+            total_animal_count=(
+                int(rows[0]["total_animal_count"]) if rows else 0
+            ),
+            total_animal_group_count=(
+                int(rows[0]["total_animal_group_count"]) if rows else 0
             ),
         )
 

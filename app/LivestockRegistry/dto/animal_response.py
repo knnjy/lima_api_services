@@ -60,3 +60,8 @@ class AnimalDetailsResponse(BaseModel):
 class AnimalListResponse(BaseModel):
     data: list[AnimalResponse]
     meta: PageMeta
+
+class DeleteAnimalResponse(BaseModel):
+    animal_id: UUID
+    message: str
+    deleted_at: datetime

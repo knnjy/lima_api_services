@@ -2,6 +2,7 @@ import logging
 from uuid import UUID
 
 from app.LivestockRegistry.dao.lifecycle_event_repository import (
+    LifecycleEventConflictError,
     LifecycleEventDataAccessError,
     LifecycleEventRepository,
 )
@@ -10,6 +11,9 @@ from app.LivestockRegistry.dao.animal_repository import (
     AnimalRepository,
 )
 from app.LivestockRegistry.dto.animal_create import AnimalCreate
+from app.LivestockRegistry.dto.animal_lifecycle_event_create import (
+    AnimalLifecycleEventCreate,
+)
 from app.LivestockRegistry.dto.animal_response import (
     AnimalDetails,
     AnimalDetailsResponse,
@@ -17,10 +21,18 @@ from app.LivestockRegistry.dto.animal_response import (
     AnimalListResponse,
     AnimalResponse,
 )
+from app.LivestockRegistry.dto.species_animal_counts import (
+    AnimalSpeciesCountResponse,
+    SpeciesAnimalCount,
+)
 from app.LivestockRegistry.dto.animal_update import AnimalUpdate
 from app.common.dto.page_meta_dto import PageMeta
 
 logger = logging.getLogger(__name__)
+
+TERMINAL_ANIMAL_EVENT_TYPES = frozenset(
+    {"sold", "died", "harvested", "culled", "lost"}
+)
 
 
 class AnimalUnavailableError(Exception):
@@ -36,6 +48,10 @@ class FarmAccessDeniedError(Exception):
 
 
 class InvalidAnimalUpdateError(Exception):
+    pass
+
+
+class AnimalLifecycleEventConflictError(Exception):
     pass
 
 
@@ -79,6 +95,31 @@ class AnimalService:
             ),
         )
 
+    def get_species_counts(
+        self,
+        farm_id: UUID,
+        farm_ids: list[str],
+    ) -> AnimalSpeciesCountResponse:
+        if str(farm_id) not in farm_ids:
+            raise FarmAccessDeniedError
+        try:
+            rows = self._repository.species_counts_by_farm(str(farm_id))
+        except AnimalDataAccessError as exc:
+            raise AnimalUnavailableError from exc
+
+        return AnimalSpeciesCountResponse(
+            data=[
+                SpeciesAnimalCount(
+                    species_id=int(row["species_id"]),
+                    animal_count=int(row["animal_count"]),
+                )
+                for row in rows
+            ],
+            total_animal_count=(
+                int(rows[0]["total_animal_count"]) if rows else 0
+            ),
+        )
+
     def create_animal(
         self,
         animal: AnimalCreate,
@@ -91,6 +132,67 @@ class AnimalService:
             return self._to_animal_response(row)
         except AnimalDataAccessError as exc:
             raise AnimalUnavailableError from exc
+
+    def create_lifecycle_event(
+        self,
+        animal_id: UUID,
+        event: AnimalLifecycleEventCreate,
+        farm_ids: list[str],
+        membership_ids_by_farm: dict[str, str],
+    ) -> AnimalLifecycleHistoryItem:
+        animal_row = self._get_row(animal_id, farm_ids)
+        farm_id = str(animal_row["farm_id"])
+        membership_id = membership_ids_by_farm.get(farm_id)
+        if membership_id is None:
+            raise AnimalUnavailableError(
+                "The active farm membership ID is unavailable"
+            )
+
+        try:
+            event_rows = self._lifecycle_event_repository.list_by_animal(
+                str(animal_id)
+            )
+        except LifecycleEventDataAccessError as exc:
+            raise AnimalUnavailableError from exc
+
+        if any(
+            row.get("event_type") in TERMINAL_ANIMAL_EVENT_TYPES
+            for row in event_rows
+        ):
+            raise AnimalLifecycleEventConflictError(
+                "Cannot add lifecycle events after a terminal event"
+            )
+        if event.event_type == "initial" and any(
+            row.get("event_type") == "initial" for row in event_rows
+        ):
+            raise AnimalLifecycleEventConflictError(
+                "An initial lifecycle event already exists"
+            )
+
+        event_data: dict[str, object] = {
+            "farm_id": farm_id,
+            "animal_id": str(animal_id),
+            "recorded_by_membership_id": membership_id,
+            **event.model_dump(mode="json", exclude_none=True),
+        }
+        try:
+            created_row = self._lifecycle_event_repository.create_for_animal(
+                event_data
+            )
+        except LifecycleEventConflictError as exc:
+            raise AnimalLifecycleEventConflictError(
+                "Cannot add lifecycle events after a terminal event"
+            ) from exc
+        except LifecycleEventDataAccessError as exc:
+            raise AnimalUnavailableError from exc
+
+        return AnimalLifecycleHistoryItem.model_validate(
+            {
+                **created_row,
+                "animal_identifier": animal_row.get("identifier_number"),
+                "animal_name": animal_row.get("name"),
+            }
+        )
 
     def get_animal(
         self,

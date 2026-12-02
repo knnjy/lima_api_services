@@ -3,13 +3,21 @@ from uuid import UUID
 from fastapi import Depends, HTTPException, Query, Response, status
 
 from app.LivestockRegistry.dto.animal_create import AnimalCreate
+from app.LivestockRegistry.dto.animal_lifecycle_event_create import (
+    AnimalLifecycleEventCreate,
+)
 from app.LivestockRegistry.dto.animal_response import (
     AnimalDetailsResponse,
+    AnimalLifecycleHistoryItem,
     AnimalListResponse,
     AnimalResponse,
 )
+from app.LivestockRegistry.dto.species_animal_counts import (
+    AnimalSpeciesCountResponse,
+)
 from app.LivestockRegistry.dto.animal_update import AnimalUpdate
 from app.LivestockRegistry.services.animal_service import (
+    AnimalLifecycleEventConflictError,
     AnimalNotFoundError,
     AnimalService,
     AnimalUnavailableError,
@@ -24,6 +32,25 @@ from app.common.dependencies.farm_access import (
 
 
 class AnimalController:
+    def get_species_counts(
+        self,
+        farm_id: UUID,
+        context: AuthenticatedFarmUser = Depends(get_authenticated_farm_user),
+        animal_service: AnimalService = Depends(get_animal_service),
+    ) -> AnimalSpeciesCountResponse:
+        try:
+            return animal_service.get_species_counts(
+                farm_id,
+                self._farm_ids(context),
+            )
+        except FarmAccessDeniedError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You do not have access to this farm",
+            ) from exc
+        except AnimalUnavailableError as exc:
+            raise self._unavailable_error() from exc
+
     def list_animals(
         self,
         farm_id: UUID,
@@ -84,6 +111,30 @@ class AnimalController:
         except AnimalUnavailableError as exc:
             raise self._unavailable_error() from exc
 
+    def create_lifecycle_event(
+        self,
+        animal_id: UUID,
+        event: AnimalLifecycleEventCreate,
+        context: AuthenticatedFarmUser = Depends(get_authenticated_farm_user),
+        animal_service: AnimalService = Depends(get_animal_service),
+    ) -> AnimalLifecycleHistoryItem:
+        try:
+            return animal_service.create_lifecycle_event(
+                animal_id,
+                event,
+                self._farm_ids(context),
+                self._farm_membership_ids(context),
+            )
+        except AnimalNotFoundError as exc:
+            raise self._not_found_error() from exc
+        except AnimalLifecycleEventConflictError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=str(exc),
+            ) from exc
+        except AnimalUnavailableError as exc:
+            raise self._unavailable_error() from exc
+
     def update_animal(
         self,
         animal_id: UUID,
@@ -132,6 +183,14 @@ class AnimalController:
     @staticmethod
     def _farm_ids(context: AuthenticatedFarmUser) -> list[str]:
         return [membership.farm_id for membership in context.memberships]
+
+    @staticmethod
+    def _farm_membership_ids(context: AuthenticatedFarmUser) -> dict[str, str]:
+        return {
+            membership.farm_id: membership.membership_id
+            for membership in context.memberships
+            if membership.membership_id is not None
+        }
 
     @staticmethod
     def _not_found_error() -> HTTPException:

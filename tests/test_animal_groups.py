@@ -21,6 +21,10 @@ from app.LivestockRegistry.dto.animal_group_schema import (
     AnimalGroupResponse,
     AnimalGroupUpdate,
 )
+from app.LivestockRegistry.dto.species_animal_counts import (
+    AnimalGroupSpeciesCountResponse,
+    SpeciesAnimalGroupCount,
+)
 from app.LivestockRegistry.router.animal_group_router import router
 from app.LivestockRegistry.services.animal_group_service import (
     AnimalGroupFarmAccessDeniedError,
@@ -65,6 +69,30 @@ def animal_group_row(animal_group_id, farm_id):
 
 
 class AnimalGroupRepositoryTests(unittest.TestCase):
+    def test_species_counts_are_scoped_to_farm(self) -> None:
+        farm_id = str(uuid4())
+        rows = [
+            {
+                "farm_id": farm_id,
+                "species_id": 1,
+                "animal_count": 12,
+                "animal_group_count": 2,
+                "total_animal_count": 12,
+                "total_animal_group_count": 2,
+            }
+        ]
+        query = Mock()
+        for method in ("select", "eq", "order"):
+            getattr(query, method).return_value = query
+        query.execute.return_value = SimpleNamespace(data=rows)
+        client = Mock()
+        client.table.return_value = query
+        repository = AnimalGroupRepository(client)
+
+        self.assertEqual(repository.species_counts_by_farm(farm_id), rows)
+        client.table.assert_called_once_with("animal_group_species_counts")
+        query.eq.assert_called_once_with("farm_id", farm_id)
+
     def test_crud_queries_use_animal_group_table_and_farm_scope(self) -> None:
         farm_id = str(uuid4())
         group_id = str(uuid4())
@@ -151,6 +179,41 @@ class AnimalGroupRepositoryTests(unittest.TestCase):
 
 
 class AnimalGroupServiceTests(unittest.TestCase):
+    def test_species_counts_returns_per_species_and_overall_totals(self) -> None:
+        farm_id = uuid4()
+        repository = Mock(spec=AnimalGroupRepository)
+        repository.species_counts_by_farm.return_value = [
+            {
+                "species_id": 1,
+                "animal_count": 12,
+                "animal_group_count": 2,
+                "total_animal_count": 12,
+                "total_animal_group_count": 2,
+            }
+        ]
+
+        result = AnimalGroupService(
+            repository,
+            Mock(spec=SpeciesService),
+            Mock(spec=LifecycleEventRepository),
+        ).get_species_counts(farm_id, [str(farm_id)])
+
+        self.assertEqual(
+            result,
+            AnimalGroupSpeciesCountResponse(
+                data=[
+                    SpeciesAnimalGroupCount(
+                        species_id=1,
+                        animal_count=12,
+                        animal_group_count=2,
+                    )
+                ],
+                total_animal_count=12,
+                total_animal_group_count=2,
+            ),
+        )
+        repository.species_counts_by_farm.assert_called_once_with(str(farm_id))
+
     def test_list_animal_groups_queries_only_the_requested_farm(self) -> None:
         farm_id = uuid4()
         other_farm_id = uuid4()
@@ -350,6 +413,33 @@ class AnimalGroupControllerTests(unittest.TestCase):
 
     def tearDown(self) -> None:
         self.app.dependency_overrides.clear()
+
+    def test_get_species_counts(self) -> None:
+        self.service.get_species_counts.return_value = (
+            AnimalGroupSpeciesCountResponse(
+                data=[
+                    SpeciesAnimalGroupCount(
+                        species_id=1,
+                        animal_count=12,
+                        animal_group_count=2,
+                    )
+                ],
+                total_animal_count=12,
+                total_animal_group_count=2,
+            )
+        )
+
+        response = self.client.get(
+            f"/me/animal-groups/{self.farm_id}/species-counts"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["total_animal_count"], 12)
+        self.assertEqual(response.json()["total_animal_group_count"], 2)
+        self.service.get_species_counts.assert_called_once_with(
+            self.farm_id,
+            [str(self.farm_id)],
+        )
 
     def test_list_animal_groups(self) -> None:
         self.service.list_animal_groups.return_value = AnimalListResponse(

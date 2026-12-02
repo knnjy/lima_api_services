@@ -1,4 +1,5 @@
 import logging
+from datetime import datetime, timezone
 
 import httpx
 from postgrest.exceptions import APIError
@@ -20,6 +21,23 @@ class AnimalRepository:
     def __init__(self, client: Client) -> None:
         self._client = client
 
+    def species_counts_by_farm(
+        self,
+        farm_id: str,
+    ) -> list[dict[str, object]]:
+        try:
+            response = (
+                self._client.table("animal_species_counts")
+                .select("species_id,animal_count,total_animal_count")
+                .eq("farm_id", farm_id)
+                .order("species_id")
+                .execute()
+            )
+        except (APIError, httpx.HTTPError) as exc:
+            logger.exception("Animal species-count query failed")
+            raise AnimalDataAccessError from exc
+        return response.data
+
     def list_by_farms(
         self,
         farm_ids: list[str],
@@ -34,6 +52,7 @@ class AnimalRepository:
                 .select(_ANIMAL_WITH_SPECIES_SELECT, count="exact")
                 .in_("farm_id", farm_ids)
                 .eq("species_id", species_id)
+                .is_("deleted_at", "null")
                 .order("created_at", desc=True)
                 .range(offset, offset + page_size - 1)
                 .execute()
@@ -62,6 +81,7 @@ class AnimalRepository:
                 .select("animal_id", count="exact", head=True)
                 .in_("farm_id", farm_ids)
                 .eq("species_id", species_id)
+                .is_("deleted_at", "null")
                 .execute()
             )
         except (APIError, httpx.HTTPError) as exc:
@@ -83,6 +103,7 @@ class AnimalRepository:
                 .select("*")
                 .eq("animal_id", animal_id)
                 .in_("farm_id", farm_ids)
+                .is_("deleted_at", "null")
                 .execute()
             )
         except (APIError, httpx.HTTPError) as exc:
@@ -106,6 +127,7 @@ class AnimalRepository:
                 )
                 .eq("animal_id", animal_id)
                 .in_("farm_id", farm_ids)
+                .is_("deleted_at", "null")
                 .execute()
             )
         except (APIError, httpx.HTTPError) as exc:
@@ -121,6 +143,7 @@ class AnimalRepository:
                 .execute()
             )
         except (APIError, httpx.HTTPError) as exc:
+            logger.exception("Animal insert failed")
             raise AnimalDataAccessError from exc
         if not response.data:
             raise AnimalDataAccessError("Animal insert returned no row")
@@ -138,6 +161,7 @@ class AnimalRepository:
                 .update(animal_data)
                 .eq("animal_id", animal_id)
                 .in_("farm_id", farm_ids)
+                .is_("deleted_at", "null")
                 .select(_ANIMAL_WITH_SPECIES_SELECT)
                 .execute()
             )
@@ -149,9 +173,10 @@ class AnimalRepository:
         try:
             response = (
                 self._client.table("animal")
-                .delete()
+                .update({"deleted_at": datetime.now(timezone.utc).isoformat()})
                 .eq("animal_id", animal_id)
                 .in_("farm_id", farm_ids)
+                .is_("deleted_at", "null")
                 .select("animal_id")
                 .execute()
             )

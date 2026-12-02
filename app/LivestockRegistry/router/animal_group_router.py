@@ -7,10 +7,19 @@ from app.LivestockRegistry.dto.animal_group_schema import (
     AnimalGroupResponse,
     AnimalListResponse,
 )
+from app.LivestockRegistry.dto.species_animal_counts import (
+    AnimalGroupSpeciesCountResponse,
+)
 
 router = APIRouter(prefix="/me/animal-groups", tags=["animal-groups"])
 animal_group_controller = AnimalGroupController()
 
+router.add_api_route(
+    "/{farm_id}/species-counts",
+    animal_group_controller.get_species_counts,
+    methods=["GET"],
+    response_model=AnimalGroupSpeciesCountResponse,
+)
 router.add_api_route(
     "/{farm_id}",
     animal_group_controller.list_animal_groups,
