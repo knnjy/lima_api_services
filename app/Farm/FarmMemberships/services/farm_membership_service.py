@@ -2,7 +2,11 @@ from app.Farm.FarmMemberships.dao.farm_membership_repository import (
     FarmMembershipDataAccessError,
     FarmMembershipRepository,
 )
-from app.Farm.FarmMemberships.dto.farm_membership_schema import FarmMembershipCreate
+from app.Farm.FarmMemberships.dto.farm_membership_schema import (
+    FarmMembershipCreate,
+    MembershipResponse,
+)
+from app.Farm.FarmManagement.constants import FARM_ROLE_NAMES
 
 
 class FarmMembershipUnavailableError(Exception):
@@ -29,6 +33,41 @@ class FarmMembershipService:
         except FarmMembershipDataAccessError as exc:
             raise FarmMembershipUnavailableError from exc
 
+    def list_current_members_by_farm(
+        self,
+        farm_id: str,
+    ) -> list[MembershipResponse]:
+        try:
+            rows = self._repository.list_by_farm(farm_id)
+            active_rows = [
+                row for row in rows if row.get("status") == "active"
+            ]
+            user_ids = sorted(
+                {
+                    str(row["user_id"])
+                    for row in active_rows
+                    if row.get("user_id") is not None
+                }
+            )
+            profiles = self._repository.get_profiles_by_user_ids(user_ids)
+        except FarmMembershipDataAccessError as exc:
+            raise FarmMembershipUnavailableError from exc
+
+        profiles_by_user_id = {
+            str(profile["user_id"]): profile
+            for profile in profiles
+            if profile.get("user_id") is not None
+        }
+        try:
+            return [
+                self._membership_response(row, profiles_by_user_id)
+                for row in active_rows
+            ]
+        except (KeyError, TypeError, ValueError) as exc:
+            raise FarmMembershipUnavailableError(
+                "Farm membership returned invalid data"
+            ) from exc
+
     def create_membership(
         self, member_data: FarmMembershipCreate
     ) -> dict[str, object]:
@@ -39,3 +78,34 @@ class FarmMembershipService:
             return self._repository.create_membership(member_data)
         except FarmMembershipDataAccessError as exc:
             raise FarmMembershipUnavailableError from exc
+
+    @staticmethod
+    def _membership_response(
+        row: dict[str, object],
+        profiles_by_user_id: dict[str, dict[str, object]],
+    ) -> MembershipResponse:
+        user_id = str(row["user_id"])
+        role_id = int(row["role_id"])
+        role_name = FARM_ROLE_NAMES[role_id]
+        profile = profiles_by_user_id.get(user_id, {})
+        name_parts = [
+            profile.get(field_name)
+            for field_name in (
+                "first_name",
+                "middle_name",
+                "last_name",
+                "suffix",
+            )
+        ]
+        member_name = " ".join(
+            part.strip()
+            for part in name_parts
+            if isinstance(part, str) and part.strip()
+        ) or None
+
+        return MembershipResponse(
+            email=profile.get("email"),
+            member_name=member_name,
+            role_id=role_id,
+            role_name=role_name,
+        )

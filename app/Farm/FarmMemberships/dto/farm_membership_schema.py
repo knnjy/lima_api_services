@@ -36,3 +36,21 @@ class FarmMembershipResponse(BaseModel):
     status: MembershipStatus
     joined_at: datetime
     updated_at: datetime
+
+
+class MembershipResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    email: str | None
+    phone: str | None = None
+    member_name: str | None
+    role_id: int
+    role_name: str
+
+
+class MembershipListResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    memberships: list[MembershipResponse]
+    total_count: int
+    pending_invitations: list[MembershipResponse]

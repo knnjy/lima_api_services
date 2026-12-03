@@ -49,6 +49,28 @@ class FarmMembershipRepository:
 
         return response.data
 
+    def get_profiles_by_user_ids(
+        self,
+        user_ids: list[str],
+    ) -> list[dict[str, object]]:
+        if not user_ids:
+            return []
+
+        try:
+            response = (
+                self._client.table("profile")
+                .select(
+                    "user_id,first_name,middle_name,last_name,suffix"
+                )
+                .in_("user_id", user_ids)
+                .execute()
+            )
+        except (APIError, httpx.HTTPError) as exc:
+            logger.exception("Farm member profile lookup failed")
+            raise FarmMembershipDataAccessError from exc
+
+        return response.data
+
     def farm_exists(self, farm_id: str) -> bool:
         try:
             response = (

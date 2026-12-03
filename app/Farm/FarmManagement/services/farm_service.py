@@ -10,6 +10,7 @@ from app.Farm.FarmManagement.dao.farm_repository import (
     FarmAuthError,
     FarmRepository,
 )
+from app.Farm.FarmManagement.constants import FARM_ROLE_NAMES
 from app.Farm.FarmMemberships.dto.farm_membership_schema import FarmMembershipCreate
 from app.Farm.FarmManagement.dto.farm_schema import (
     FarmCreate,
@@ -25,7 +26,6 @@ from app.LivestockRegistry.errors import FarmNotFoundError
 
 OWNER_ROLE_ID = "1"
 FARM_LIST_PAGE_SIZE = 10
-FARM_ROLE_NAMES = {1: "Owner", 2: "Worker"}
 
 
 class FarmUnavailableError(Exception):

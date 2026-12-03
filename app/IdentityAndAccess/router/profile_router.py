@@ -6,10 +6,12 @@ from app.IdentityAndAccess.controllers.profile_controller import (
 from app.IdentityAndAccess.controllers.user_preferences_controller import (
     UserPreferencesController,
 )
-from app.IdentityAndAccess.dto.profile_schema import ProfileResponse
+from app.IdentityAndAccess.dto.profile_schema import (
+    ProfileResponse,
+    UserProfileResponse,
+)
 from app.IdentityAndAccess.dto.user_preferences_schema import (
     UserPreferencesResponse,
-    UserViewResponse,
 )
 
 
@@ -28,7 +30,7 @@ router.add_api_route(
     "",
     preferences_controller.get_my_user_view,
     methods=["GET"],
-    response_model=UserViewResponse,
+    response_model=UserProfileResponse,
 )
 
 router.add_api_route(

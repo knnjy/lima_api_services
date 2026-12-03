@@ -4,11 +4,11 @@ from app.Authentication.dependencies import (
     AuthenticatedUser,
     get_authenticated_user,
 )
+from app.IdentityAndAccess.dto.profile_schema import UserProfileResponse
 from app.IdentityAndAccess.dto.user_preferences_schema import (
     UserPreferencesCreateRequest,
     UserPreferencesResponse,
     UserPreferencesUpdate,
-    UserViewResponse,
 )
 from app.IdentityAndAccess.services.user_preferences_service import (
     UserPreferencesAlreadyExistsError,
@@ -17,7 +17,6 @@ from app.IdentityAndAccess.services.user_preferences_service import (
     UserPreferencesUnavailableError,
 )
 from app.IdentityAndAccess.services.user_view_service import (
-    UserViewNotFoundError,
     UserViewService,
     UserViewUnavailableError,
 )
@@ -93,16 +92,11 @@ class UserPreferencesController:
         self,
         authenticated_user: AuthenticatedUser = Depends(get_authenticated_user),
         user_view_service: UserViewService = Depends(get_user_view_service),
-    ) -> UserViewResponse:
+    ) -> UserProfileResponse:
         try:
             return user_view_service.get_user_view(
                 authenticated_user.user.id
             )
-        except UserViewNotFoundError as exc:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Profile or user preferences not found",
-            ) from exc
         except UserViewUnavailableError as exc:
             raise HTTPException(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,

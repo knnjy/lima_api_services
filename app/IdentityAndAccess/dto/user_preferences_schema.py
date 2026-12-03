@@ -10,8 +10,6 @@ from pydantic import (
     model_validator,
 )
 
-from app.IdentityAndAccess.dto.profile_schema import ProfileResponse
-
 
 class UserPreferencesCreateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -77,8 +75,3 @@ class UserPreferencesResponse(BaseModel):
     language_code: str
     timezone: str
     updated_at: datetime
-
-
-class UserViewResponse(BaseModel):
-    profile: ProfileResponse
-    user_preferences: UserPreferencesResponse

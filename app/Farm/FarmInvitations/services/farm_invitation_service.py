@@ -23,7 +23,7 @@ from app.Farm.FarmInvitations.dto.farm_invitation_schema import (
     FarmInvitationResponse,
     FarmInvitationTokenResponse,
 )
-from app.Farm.FarmManagement.services.farm_service import FARM_ROLE_NAMES
+from app.Farm.FarmManagement.constants import FARM_ROLE_NAMES
 
 
 class FarmInvitationUnavailableError(Exception):
