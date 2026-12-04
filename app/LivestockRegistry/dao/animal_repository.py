@@ -38,6 +38,21 @@ class AnimalRepository:
             raise AnimalDataAccessError from exc
         return response.data
 
+    def catalog_by_farm(self, farm_id: str) -> list[dict[str, object]]:
+        try:
+            response = (
+                self._client.table("animal")
+                .select("animal_id,species_id,identifier_number,name")
+                .eq("farm_id", farm_id)
+                .is_("deleted_at", "null")
+                .order("name")
+                .execute()
+            )
+        except (APIError, httpx.HTTPError) as exc:
+            logger.exception("Animal catalog query failed")
+            raise AnimalDataAccessError from exc
+        return response.data
+
     def list_by_farms(
         self,
         farm_ids: list[str],

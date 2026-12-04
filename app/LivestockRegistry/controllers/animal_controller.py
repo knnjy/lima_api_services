@@ -7,6 +7,7 @@ from app.LivestockRegistry.dto.animal_lifecycle_event_create import (
     AnimalLifecycleEventCreate,
 )
 from app.LivestockRegistry.dto.animal_response import (
+    AnimalCatalogResponse,
     AnimalDetailsResponse,
     AnimalLifecycleHistoryItem,
     AnimalListResponse,
@@ -32,6 +33,25 @@ from app.common.dependencies.farm_access import (
 
 
 class AnimalController:
+    def catalog_by_farm(
+        self,
+        farm_id: UUID,
+        context: AuthenticatedFarmUser = Depends(get_authenticated_farm_user),
+        animal_service: AnimalService = Depends(get_animal_service),
+    ) -> AnimalCatalogResponse:
+        try:
+            return animal_service.catalog_by_farm(
+                farm_id,
+                self._farm_ids(context),
+            )
+        except FarmAccessDeniedError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You do not have access to this farm",
+            ) from exc
+        except AnimalUnavailableError as exc:
+            raise self._unavailable_error() from exc
+
     def get_species_counts(
         self,
         farm_id: UUID,

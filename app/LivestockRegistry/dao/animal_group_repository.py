@@ -40,6 +40,20 @@ class AnimalGroupRepository:
             raise AnimalGroupDataAccessError from exc
         return response.data
 
+    def catalog_by_farm(self, farm_id: str) -> list[dict[str, object]]:
+        try:
+            response = (
+                self._client.table("animal_group")
+                .select("animal_group_id,species_id,group_name")
+                .eq("farm_id", farm_id)
+                .order("group_name")
+                .execute()
+            )
+        except (APIError, httpx.HTTPError) as exc:
+            logger.exception("Animal-group catalog query failed")
+            raise AnimalGroupDataAccessError from exc
+        return response.data
+
     def list_by_farms(
         self,
         farm_ids: list[str],

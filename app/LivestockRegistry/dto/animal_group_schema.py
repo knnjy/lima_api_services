@@ -94,3 +94,13 @@ class AnimalGroupResponse(BaseModel):
 class AnimalListResponse(BaseModel):
     data: list[AnimalGroupResponse]
     meta: PageMeta
+
+
+class AnimalGroupCatalogItem(BaseModel):
+    animal_group_id: UUID
+    species_id: int
+    group_name: str
+
+
+class AnimalGroupCatalogResponse(BaseModel):
+    data: list[AnimalGroupCatalogItem]

@@ -13,6 +13,8 @@ from app.LivestockRegistry.dto.animal_group_detail_response import (
     LifecycleHistoryItem,
 )
 from app.LivestockRegistry.dto.animal_group_schema import (
+    AnimalGroupCatalogItem,
+    AnimalGroupCatalogResponse,
     AnimalListResponse,
     AnimalGroupCreate,
     AnimalGroupResponse,
@@ -89,6 +91,21 @@ class AnimalGroupService:
                 total=total,
                 total_pages=total_pages,
             ),
+        )
+
+    def catalog_by_farm(
+        self,
+        farm_id: UUID,
+        farm_ids: list[str],
+    ) -> AnimalGroupCatalogResponse:
+        if str(farm_id) not in farm_ids:
+            raise AnimalGroupFarmAccessDeniedError
+        try:
+            rows = self._repository.catalog_by_farm(str(farm_id))
+        except AnimalGroupDataAccessError as exc:
+            raise AnimalGroupUnavailableError from exc
+        return AnimalGroupCatalogResponse(
+            data=[AnimalGroupCatalogItem.model_validate(row) for row in rows]
         )
 
     def get_species_counts(

@@ -61,6 +61,18 @@ class AnimalListResponse(BaseModel):
     data: list[AnimalResponse]
     meta: PageMeta
 
+
+class AnimalCatalogItem(BaseModel):
+    animal_id: UUID
+    species_id: int
+    identifier_number: str | None = None
+    name: str | None = None
+
+
+class AnimalCatalogResponse(BaseModel):
+    data: list[AnimalCatalogItem]
+
+
 class DeleteAnimalResponse(BaseModel):
     animal_id: UUID
     message: str

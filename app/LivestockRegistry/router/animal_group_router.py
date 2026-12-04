@@ -4,6 +4,7 @@ from fastapi import APIRouter, status
 from app.LivestockRegistry.controllers.animal_group_controller import AnimalGroupController
 from app.LivestockRegistry.dto.animal_group_detail_response import AnimalGroupDetail
 from app.LivestockRegistry.dto.animal_group_schema import (
+    AnimalGroupCatalogResponse,
     AnimalGroupResponse,
     AnimalListResponse,
 )
@@ -14,6 +15,12 @@ from app.LivestockRegistry.dto.species_animal_counts import (
 router = APIRouter(prefix="/me/animal-groups", tags=["animal-groups"])
 animal_group_controller = AnimalGroupController()
 
+router.add_api_route(
+    "/{farm_id}/catalog",
+    animal_group_controller.catalog_by_farm,
+    methods=["GET"],
+    response_model=AnimalGroupCatalogResponse,
+)
 router.add_api_route(
     "/{farm_id}/species-counts",
     animal_group_controller.get_species_counts,

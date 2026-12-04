@@ -2,6 +2,7 @@ from fastapi import APIRouter, status
 
 from app.LivestockRegistry.controllers.animal_controller import AnimalController
 from app.LivestockRegistry.dto.animal_response import (
+    AnimalCatalogResponse,
     AnimalDetailsResponse,
     AnimalLifecycleHistoryItem,
     AnimalListResponse,
@@ -14,6 +15,12 @@ from app.LivestockRegistry.dto.species_animal_counts import (
 router = APIRouter(prefix="/me/animals", tags=["animals"])
 animal_controller = AnimalController()
 
+router.add_api_route(
+    "/{farm_id}/catalog",
+    animal_controller.catalog_by_farm,
+    methods=["GET"],
+    response_model=AnimalCatalogResponse,
+)
 router.add_api_route(
     "/{farm_id}/species-counts",
     animal_controller.get_species_counts,
