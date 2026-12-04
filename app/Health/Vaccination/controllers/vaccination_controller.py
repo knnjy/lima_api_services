@@ -4,6 +4,7 @@ from uuid import UUID
 from fastapi import Depends, HTTPException, Query, status
 
 from app.Health.Vaccination.dto.vaccination_schema import (
+    VaccinationRecordCreate,
     VaccinationScheduleCreate,
     VaccinationRecordListResponse,
     VaccinationRecordResponse,
@@ -20,6 +21,7 @@ from app.Health.Vaccination.services.vaccination_service import (
     VaccinationNotFoundError,
     VaccinationOwnerRequiredError,
     VaccinationScheduleInvalidError,
+    VaccinationRecordInvalidError,
     VaccinationScheduleUpdateDeniedError,
     VaccinationScheduleUpdateNotFoundError,
     VaccinationService,
@@ -35,6 +37,35 @@ from app.common.dependencies.farm_access import (
 
 
 class VaccinationController:
+    def create_record(
+        self,
+        farm_id: UUID,
+        record: VaccinationRecordCreate,
+        context: AuthenticatedFarmUser = Depends(get_authenticated_farm_user),
+        vaccination_service: VaccinationService = Depends(
+            get_vaccination_service
+        ),
+    ) -> VaccinationRecordResponse:
+        try:
+            return vaccination_service.create_record(
+                farm_id,
+                record,
+                context.memberships,
+            )
+        except VaccinationFarmAccessDeniedError as exc:
+            raise self._farm_access_error() from exc
+        except VaccinationMembershipUnavailableError as exc:
+            raise self._unavailable_error(
+                "Farm membership is missing its identifier"
+            ) from exc
+        except VaccinationRecordInvalidError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="Vaccination record references invalid farm data",
+            ) from exc
+        except VaccinationUnavailableError as exc:
+            raise self._unavailable_error() from exc
+
     def create_schedule(
         self,
         farm_id: UUID,

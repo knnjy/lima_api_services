@@ -56,6 +56,27 @@ class VaccinationScheduleStatusUpdate(BaseModel):
         return self
 
 
+class VaccinationRecordCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    animal_id: UUID | None = None
+    animal_group_id: UUID | None = None
+    schedule_id: UUID | None = None
+    vaccine_id: UUID
+    vaccinator: str | None = None
+    dosage_given: str | None = None
+    outcome: str | None = None
+    head_count_vaccinated: int = Field(default=1, gt=0)
+    vaccinated_on: date | None = None
+    remarks: str | None = None
+
+    @model_validator(mode="after")
+    def validate_single_target(self) -> "VaccinationRecordCreate":
+        if (self.animal_id is None) == (self.animal_group_id is None):
+            raise ValueError("Provide exactly one of animal_id or animal_group_id")
+        return self
+
+
 class VaccinationScheduleResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

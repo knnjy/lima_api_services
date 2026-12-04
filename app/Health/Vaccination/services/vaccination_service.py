@@ -3,6 +3,8 @@ from uuid import UUID
 
 from app.Health.Vaccination.dao.vaccination_repository import (
     VaccinationDataAccessError,
+    VaccinationRecordConstraintError,
+    VaccinationRecordPermissionError,
     VaccinationRepository,
     VaccinationScheduleAlreadyUpdatedError as ScheduleAlreadyUpdatedRepoError,
     VaccinationScheduleConstraintError,
@@ -17,6 +19,7 @@ from app.Health.Vaccination.dto.vaccination_schema import (
     VaccinationScheduleListResponse,
     VaccinationScheduleResponse,
     VaccinationScheduleStatusUpdate,
+    VaccinationRecordCreate,
     VaccinationScheduleStatusUpdateResponse,
     VaccinationScheduleStatus,
 )
@@ -41,6 +44,10 @@ class VaccinationOwnerRequiredError(Exception):
 
 
 class VaccinationScheduleInvalidError(Exception):
+    pass
+
+
+class VaccinationRecordInvalidError(Exception):
     pass
 
 
@@ -176,6 +183,36 @@ class VaccinationService:
             raise VaccinationUnavailableError from exc
 
         return VaccinationScheduleResponse.model_validate(row)
+
+    def create_record(
+        self,
+        farm_id: UUID,
+        record: VaccinationRecordCreate,
+        memberships: list[FarmRoleMembership],
+    ) -> VaccinationRecordResponse:
+        farm_id_string = str(farm_id)
+        membership = next(
+            (item for item in memberships if item.farm_id == farm_id_string),
+            None,
+        )
+        if membership is None:
+            raise VaccinationFarmAccessDeniedError
+        if membership.membership_id is None:
+            raise VaccinationMembershipUnavailableError
+
+        record_data = record.model_dump(mode="json", exclude_none=True)
+        record_data["farm_id"] = farm_id_string
+        record_data["created_by"] = membership.membership_id
+        try:
+            row = self._repository.create_record(record_data)
+        except VaccinationRecordPermissionError as exc:
+            raise VaccinationFarmAccessDeniedError from exc
+        except VaccinationRecordConstraintError as exc:
+            raise VaccinationRecordInvalidError from exc
+        except VaccinationDataAccessError as exc:
+            raise VaccinationUnavailableError from exc
+
+        return VaccinationRecordResponse.model_validate(row)
 
     def list_records(
         self,

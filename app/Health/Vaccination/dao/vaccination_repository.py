@@ -38,6 +38,14 @@ class VaccinationScheduleConstraintError(Exception):
     pass
 
 
+class VaccinationRecordPermissionError(Exception):
+    pass
+
+
+class VaccinationRecordConstraintError(Exception):
+    pass
+
+
 class VaccinationScheduleUpdatePermissionError(Exception):
     pass
 
@@ -150,6 +158,35 @@ class VaccinationRepository:
             logger.error("Vaccination schedule insert returned no row")
             raise VaccinationDataAccessError(
                 "Vaccination schedule insert returned no row"
+            )
+        return response.data[0]
+
+    def create_record(
+        self,
+        record_data: dict[str, object],
+    ) -> dict[str, object]:
+        try:
+            response = (
+                self._client.table("vaccination_record")
+                .insert(record_data)
+                .select("*")
+                .execute()
+            )
+        except APIError as exc:
+            if exc.code == "42501":
+                raise VaccinationRecordPermissionError from exc
+            if exc.code in {"22023", "22P02", "23502", "23503", "23505", "23514"}:
+                raise VaccinationRecordConstraintError from exc
+            logger.exception("Vaccination record creation failed")
+            raise VaccinationDataAccessError from exc
+        except httpx.HTTPError as exc:
+            logger.exception("Vaccination record creation failed")
+            raise VaccinationDataAccessError from exc
+
+        if not response.data:
+            logger.error("Vaccination record insert returned no row")
+            raise VaccinationDataAccessError(
+                "Vaccination record insert returned no row"
             )
         return response.data[0]
 

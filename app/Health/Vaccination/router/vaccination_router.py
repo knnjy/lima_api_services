@@ -42,6 +42,13 @@ router.add_api_route(
 )
 router.add_api_route(
     "/vaccination-records/farms/{farm_id}",
+    vaccination_controller.create_record,
+    methods=["POST"],
+    response_model=VaccinationRecordResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+router.add_api_route(
+    "/vaccination-records/farms/{farm_id}",
     vaccination_controller.list_records,
     methods=["GET"],
     response_model=VaccinationRecordListResponse,
