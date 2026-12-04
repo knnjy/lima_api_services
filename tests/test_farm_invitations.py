@@ -43,6 +43,9 @@ from app.common.services.email_service import EmailDeliveryError, EmailService
 from app.Farm.FarmInvitations.utils.farm_invitation_dependencies import (
     get_farm_invitation_service,
 )
+from app.Farm.FarmInvitations.utils.farm_invitation_email import (
+    build_farm_invitation_email,
+)
 from app.common.dependencies.farm_access import (
     AuthenticatedFarmUser,
     FarmRoleMembership,
@@ -73,6 +76,21 @@ INVITATION_ENCRYPTION_KEY = Fernet.generate_key().decode("ascii")
 
 
 class FarmInvitationServiceTests(unittest.TestCase):
+    def test_build_farm_invitation_email_includes_html_and_text_content(self) -> None:
+        html, text = build_farm_invitation_email(
+            "https://lima.example/invite?a=1&b=2",
+            "<farm>",
+            2,
+            "<token&>",
+        )
+
+        self.assertIn("Assigned Role ID:", html)
+        self.assertIn("&lt;farm&gt;", html)
+        self.assertIn("&lt;token&amp;&gt;", html)
+        self.assertIn("a=1&amp;b=2", html)
+        self.assertIn("Farm ID: <farm>", text)
+        self.assertIn("Invitation Token: <token&>", text)
+
     def test_list_received_invitations_uses_normalized_email(self) -> None:
         farm_id = uuid4()
         membership_id = uuid4()

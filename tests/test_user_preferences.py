@@ -8,10 +8,16 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from app.Authentication.dependencies import AuthenticatedUser, get_authenticated_user
-from app.IdentityAndAccess.dto.profile_schema import ProfileResponse
+from app.IdentityAndAccess.dao.profile_repository import ProfileRepository
+from app.IdentityAndAccess.dto.profile_schema import (
+    ProfileResponse,
+    UserProfileResponse,
+)
 from app.IdentityAndAccess.dto.user_preferences_schema import (
     UserPreferencesResponse,
-    UserViewResponse,
+)
+from app.IdentityAndAccess.dao.user_preferences_repository import (
+    UserPreferencesRepository,
 )
 from app.IdentityAndAccess.router.profile_router import router
 from app.IdentityAndAccess.services.user_preferences_service import (
@@ -131,9 +137,9 @@ class UserPreferencesControllerTests(unittest.TestCase):
 
     def test_get_user_view_returns_profile_and_preferences(self):
         self.user_view_service.get_user_view.return_value = (
-            UserViewResponse(
+            UserProfileResponse(
                 profile=ProfileResponse.model_validate(profile_row(self.user_id)),
-                user_preferences=UserPreferencesResponse.model_validate(
+                preferences=UserPreferencesResponse.model_validate(
                     preferences_row(self.user_id)
                 ),
             )
@@ -144,10 +150,66 @@ class UserPreferencesControllerTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["profile"]["user_id"], str(self.user_id))
         self.assertEqual(
-            response.json()["user_preferences"]["user_id"],
+            response.json()["preferences"]["user_id"],
             str(self.user_id),
         )
         self.user_view_service.get_user_view.assert_called_once_with(self.user_id)
+
+    def test_get_user_view_returns_null_fields_when_records_are_missing(self):
+        self.user_view_service.get_user_view.return_value = UserProfileResponse(
+            profile=None,
+            preferences=None,
+        )
+
+        response = self.client.get("/me")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json(),
+            {"profile": None, "preferences": None},
+        )
+
+
+class UserViewServiceTests(unittest.TestCase):
+    def setUp(self):
+        self.user_id = uuid4()
+        self.profile_repository = Mock(spec=ProfileRepository)
+        self.preferences_repository = Mock(spec=UserPreferencesRepository)
+        self.service = UserViewService(
+            self.profile_repository,
+            self.preferences_repository,
+        )
+
+    def test_get_user_view_returns_nulls_when_both_records_are_missing(self):
+        self.profile_repository.get_by_user_id.return_value = None
+        self.preferences_repository.get_by_user_id.return_value = None
+
+        result = self.service.get_user_view(self.user_id)
+
+        self.assertIsNone(result.profile)
+        self.assertIsNone(result.preferences)
+
+    def test_get_user_view_preserves_profile_when_preferences_are_missing(self):
+        self.profile_repository.get_by_user_id.return_value = profile_row(
+            self.user_id
+        )
+        self.preferences_repository.get_by_user_id.return_value = None
+
+        result = self.service.get_user_view(self.user_id)
+
+        self.assertEqual(result.profile.user_id, self.user_id)
+        self.assertIsNone(result.preferences)
+
+    def test_get_user_view_preserves_preferences_when_profile_is_missing(self):
+        self.profile_repository.get_by_user_id.return_value = None
+        self.preferences_repository.get_by_user_id.return_value = preferences_row(
+            self.user_id
+        )
+
+        result = self.service.get_user_view(self.user_id)
+
+        self.assertIsNone(result.profile)
+        self.assertEqual(result.preferences.user_id, self.user_id)
 
 
 if __name__ == "__main__":

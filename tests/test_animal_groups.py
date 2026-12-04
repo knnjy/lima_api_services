@@ -9,13 +9,20 @@ from fastapi.testclient import TestClient
 from postgrest.exceptions import APIError
 
 from app.Authentication.dependencies import AuthenticatedUser
-from app.LivestockRegistry.dao.animal_group_repository import AnimalGroupRepository
+from app.Health.Vaccination.dto.vaccination_schema import (
+    VaccinationRecordSummary,
+)
+from app.LivestockRegistry.dao.animal_group_repository import (
+    AnimalGroupDataAccessError,
+    AnimalGroupRepository,
+)
 from app.LivestockRegistry.dao.lifecycle_event_repository import (
     LifecycleEventDataAccessError,
     LifecycleEventRepository,
 )
 from app.LivestockRegistry.dto.animal_group_detail_response import AnimalGroupDetail
 from app.LivestockRegistry.dto.animal_group_schema import (
+    AnimalGroupCatalogResponse,
     AnimalListResponse,
     AnimalGroupCreate,
     AnimalGroupResponse,
@@ -69,6 +76,71 @@ def animal_group_row(animal_group_id, farm_id):
 
 
 class AnimalGroupRepositoryTests(unittest.TestCase):
+    def test_group_details_include_active_vaccinations_in_latest_order(
+        self,
+    ) -> None:
+        group_id = str(uuid4())
+        farm_id = str(uuid4())
+        row = {"animal_group_id": group_id, "farm_id": farm_id}
+        query = Mock()
+        for method in ("select", "eq", "in_", "is_", "order"):
+            getattr(query, method).return_value = query
+        query.execute.return_value = SimpleNamespace(data=[row])
+        client = Mock()
+        client.table.return_value = query
+        repository = AnimalGroupRepository(client)
+
+        self.assertEqual(
+            repository.get_details_by_id(group_id, [farm_id]),
+            row,
+        )
+
+        client.table.assert_called_once_with("animal_group")
+        self.assertIn(
+            "vaccination_record!vaccination_record_group_fk",
+            query.select.call_args.args[0],
+        )
+        query.is_.assert_called_once_with("vaccinations.deleted_at", "null")
+        query.order.assert_has_calls(
+            [
+                unittest.mock.call(
+                    "vaccinated_on",
+                    desc=True,
+                    foreign_table="vaccinations",
+                ),
+                unittest.mock.call(
+                    "vaccination_id",
+                    foreign_table="vaccinations",
+                ),
+            ]
+        )
+
+    def test_animal_group_catalog_is_scoped_to_farm(self) -> None:
+        farm_id = str(uuid4())
+        rows = [
+            {
+                "animal_group_id": str(uuid4()),
+                "species_id": 1,
+                "group_name": "Herd A",
+            }
+        ]
+        query = Mock()
+        for method in ("select", "eq", "order"):
+            getattr(query, method).return_value = query
+        query.execute.return_value = SimpleNamespace(data=rows)
+        client = Mock()
+        client.table.return_value = query
+        repository = AnimalGroupRepository(client)
+
+        self.assertEqual(repository.catalog_by_farm(farm_id), rows)
+
+        client.table.assert_called_once_with("animal_group")
+        query.select.assert_called_once_with(
+            "animal_group_id,species_id,group_name"
+        )
+        query.eq.assert_called_once_with("farm_id", farm_id)
+        query.order.assert_called_once_with("group_name")
+
     def test_species_counts_are_scoped_to_farm(self) -> None:
         farm_id = str(uuid4())
         rows = [
@@ -135,6 +207,35 @@ class AnimalGroupRepositoryTests(unittest.TestCase):
             query.eq.call_args_list,
         )
 
+    def test_update_logs_database_error_before_wrapping_it(self) -> None:
+        query = Mock()
+        for method in ("update", "eq", "in_", "select"):
+            getattr(query, method).return_value = query
+        query.execute.side_effect = APIError(
+            {
+                "message": "Lifecycle-event trigger failed",
+                "code": "42501",
+                "details": None,
+                "hint": None,
+            }
+        )
+        client = Mock()
+        client.table.return_value = query
+        repository = AnimalGroupRepository(client)
+
+        with self.assertLogs(
+            "app.LivestockRegistry.dao.animal_group_repository",
+            level="ERROR",
+        ) as captured_logs:
+            with self.assertRaises(AnimalGroupDataAccessError):
+                repository.update(
+                    str(uuid4()),
+                    [str(uuid4())],
+                    {"current_head_count": 35},
+                )
+
+        self.assertIn("Animal-group update query failed", captured_logs.output[0])
+
     def test_list_by_animal_group_queries_events_in_chronological_order(self) -> None:
         group_id = str(uuid4())
         rows = [{"lifecycle_event_id": str(uuid4())}]
@@ -179,6 +280,50 @@ class AnimalGroupRepositoryTests(unittest.TestCase):
 
 
 class AnimalGroupServiceTests(unittest.TestCase):
+    def test_catalog_by_farm_returns_group_id_and_name(self) -> None:
+        farm_id = uuid4()
+        animal_group_id = uuid4()
+        repository = Mock(spec=AnimalGroupRepository)
+        repository.catalog_by_farm.return_value = [
+            {
+                "animal_group_id": str(animal_group_id),
+                "species_id": 1,
+                "group_name": "Herd A",
+            }
+        ]
+
+        result = AnimalGroupService(
+            repository,
+            Mock(spec=SpeciesService),
+            Mock(spec=LifecycleEventRepository),
+        ).catalog_by_farm(farm_id, [str(farm_id)])
+
+        self.assertEqual(
+            result,
+            AnimalGroupCatalogResponse(
+                data=[
+                    {
+                        "animal_group_id": animal_group_id,
+                        "species_id": 1,
+                        "group_name": "Herd A",
+                    }
+                ]
+            ),
+        )
+        repository.catalog_by_farm.assert_called_once_with(str(farm_id))
+
+    def test_catalog_by_farm_rejects_farms_without_membership(self) -> None:
+        repository = Mock(spec=AnimalGroupRepository)
+
+        with self.assertRaises(AnimalGroupFarmAccessDeniedError):
+            AnimalGroupService(
+                repository,
+                Mock(spec=SpeciesService),
+                Mock(spec=LifecycleEventRepository),
+            ).catalog_by_farm(uuid4(), [])
+
+        repository.catalog_by_farm.assert_not_called()
+
     def test_species_counts_returns_per_species_and_overall_totals(self) -> None:
         farm_id = uuid4()
         repository = Mock(spec=AnimalGroupRepository)
@@ -328,7 +473,7 @@ class AnimalGroupServiceTests(unittest.TestCase):
 
     def test_get_rejects_group_outside_membership(self) -> None:
         repository = Mock(spec=AnimalGroupRepository)
-        repository.get_by_id.return_value = None
+        repository.get_details_by_id.return_value = None
 
         with self.assertRaises(AnimalGroupNotFoundError):
             AnimalGroupService(
@@ -337,7 +482,7 @@ class AnimalGroupServiceTests(unittest.TestCase):
                 Mock(spec=LifecycleEventRepository),
             ).get_animal_group(uuid4(), [])
 
-        repository.get_by_id.assert_not_called()
+        repository.get_details_by_id.assert_not_called()
 
     def test_get_returns_group_and_lifecycle_history(self) -> None:
         farm_id = uuid4()
@@ -356,7 +501,24 @@ class AnimalGroupServiceTests(unittest.TestCase):
             "remarks": None,
         }
         repository = Mock(spec=AnimalGroupRepository)
-        repository.get_by_id.return_value = animal_group_row(group_id, farm_id)
+        row = animal_group_row(group_id, farm_id)
+        vaccination_id = uuid4()
+        vaccine_id = uuid4()
+        created_by = uuid4()
+        row["vaccinations"] = [
+            {
+                "vaccination_id": str(vaccination_id),
+                "schedule_id": None,
+                "created_by": str(created_by),
+                "vaccine_id": str(vaccine_id),
+                "vaccinator": "Alex",
+                "dosage_given": "2 ml",
+                "outcome": "Normal",
+                "vaccinated_on": "2026-01-02",
+                "remarks": None,
+            }
+        ]
+        repository.get_details_by_id.return_value = row
         lifecycle_event_repository = Mock(spec=LifecycleEventRepository)
         lifecycle_event_repository.list_by_animal_group.return_value = [event_row]
 
@@ -367,9 +529,17 @@ class AnimalGroupServiceTests(unittest.TestCase):
         ).get_animal_group(group_id, [str(farm_id)])
 
         self.assertEqual(result.data.animal_group_id, group_id)
+        self.assertEqual(
+            result.vaccinations[0].vaccination_id,
+            vaccination_id,
+        )
         self.assertEqual(len(result.history), 1)
         self.assertEqual(result.history[0].lifecycle_event_id, event_id)
         self.assertEqual(result.history_total, 1)
+        repository.get_details_by_id.assert_called_once_with(
+            str(group_id),
+            [str(farm_id)],
+        )
         lifecycle_event_repository.list_by_animal_group.assert_called_once_with(
             str(group_id)
         )
@@ -378,7 +548,10 @@ class AnimalGroupServiceTests(unittest.TestCase):
         farm_id = uuid4()
         group_id = uuid4()
         repository = Mock(spec=AnimalGroupRepository)
-        repository.get_by_id.return_value = animal_group_row(group_id, farm_id)
+        repository.get_details_by_id.return_value = {
+            **animal_group_row(group_id, farm_id),
+            "vaccinations": [],
+        }
         lifecycle_event_repository = Mock(spec=LifecycleEventRepository)
         lifecycle_event_repository.list_by_animal_group.side_effect = (
             LifecycleEventDataAccessError("database unavailable")
@@ -439,6 +612,55 @@ class AnimalGroupControllerTests(unittest.TestCase):
         self.service.get_species_counts.assert_called_once_with(
             self.farm_id,
             [str(self.farm_id)],
+        )
+
+    def test_catalog_animal_groups_for_farm(self) -> None:
+        self.service.catalog_by_farm.return_value = AnimalGroupCatalogResponse(
+            data=[
+                {
+                    "animal_group_id": self.group_id,
+                    "species_id": 1,
+                    "group_name": "Herd A",
+                }
+            ]
+        )
+
+        response = self.client.get(
+            f"/me/animal-groups/{self.farm_id}/catalog"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json(),
+            {
+                "data": [
+                    {
+                        "animal_group_id": str(self.group_id),
+                        "species_id": 1,
+                        "group_name": "Herd A",
+                    }
+                ]
+            },
+        )
+        self.service.catalog_by_farm.assert_called_once_with(
+            self.farm_id,
+            [str(self.farm_id)],
+        )
+
+    def test_catalog_animal_groups_rejects_farm_without_membership(self) -> None:
+        self.service.catalog_by_farm.side_effect = (
+            AnimalGroupFarmAccessDeniedError
+        )
+        requested_farm_id = uuid4()
+
+        response = self.client.get(
+            f"/me/animal-groups/{requested_farm_id}/catalog"
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(
+            response.json()["detail"],
+            "You do not have access to this farm",
         )
 
     def test_list_animal_groups(self) -> None:
@@ -506,8 +728,22 @@ class AnimalGroupControllerTests(unittest.TestCase):
 
     def test_get_animal_group(self) -> None:
         row = animal_group_row(self.group_id, self.farm_id)
+        vaccination_id = uuid4()
         self.service.get_animal_group.return_value = AnimalGroupDetail(
             data=AnimalGroupResponse.model_validate(row),
+            vaccinations=[
+                VaccinationRecordSummary(
+                    vaccination_id=vaccination_id,
+                    schedule_id=None,
+                    created_by=uuid4(),
+                    vaccine_id=uuid4(),
+                    vaccinator="Alex",
+                    dosage_given="2 ml",
+                    outcome="Normal",
+                    vaccinated_on=date(2026, 12, 4),
+                    remarks=None,
+                )
+            ],
             history=[],
             history_total=0,
         )
@@ -516,6 +752,10 @@ class AnimalGroupControllerTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["data"]["animal_group_id"], str(self.group_id))
+        self.assertEqual(
+            response.json()["vaccinations"][0]["vaccination_id"],
+            str(vaccination_id),
+        )
         self.assertEqual(response.json()["history"], [])
         self.assertEqual(response.json()["history_total"], 0)
 
