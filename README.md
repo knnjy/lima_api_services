@@ -110,12 +110,48 @@ The response contains a new access token and refresh token. Replace both saved
 tokens with the returned values. If the refresh token is expired or invalid,
 the endpoint returns `401` and the user must sign in again.
 
+## Chat API
+
+`POST /chat` accepts a prompt and returns a single response. It requires the
+same bearer token as the other protected API endpoints:
+
+```json
+{"prompt": "Hello"}
+```
+
+```json
+{"response": "Hello! How can I help?"}
+```
+
+The default provider is local Ollama. Configure `CHAT_PROVIDER=ollama`,
+`OLLAMA_BASE_URL` (default `http://localhost:11434`), and `OLLAMA_MODEL`
+(default `llama3.2`). To use OpenAI, set `CHAT_PROVIDER=openai`,
+`OPENAI_API_KEY`, and optionally `OPENAI_MODEL` (default `gpt-4o-mini`).
+Keep the OpenAI key in the server environment; it is never sent to clients.
+Prompts must be 1–4000 characters. An unavailable or unconfigured provider
+returns `503`.
+
 ## Farm Membership API
 
 Use `GET /me/farms` with the same bearer token to retrieve the authenticated
 user's active `farm_membership` rows, ordered by `joined_at`. The repository
 filters by the verified user's ID and `status = "active"` so it returns only
 that user's active memberships.
+
+Farm owners can use
+`GET /me/farms/{farm_id}/memberships` to list active members and pending
+invitations for a farm. The response includes the active-member count and
+member names. Active members include a `membership_id` for removal. Active-
+member email and phone are `null` because those values are stored in Supabase
+Auth and this API does not expose other users' auth records; pending invitations
+include their `invitation_id` and contact details from the invitation records.
+Owners can remove an active non-owner member with
+`DELETE /me/farms/{farm_id}/memberships/{membership_id}`. Removal sets the
+membership status to `removed`; owner memberships and the caller's own
+membership cannot be removed through this endpoint.
+Apply
+[`resources/database/migration/18_Remove_Farm_Membership_Rpc.sql`](./resources/database/migration/18_Remove_Farm_Membership_Rpc.sql)
+to enable the owner-checked database operation.
 
 The shared authenticated farm context preserves each farm and role as a pair;
 it does not combine them into separate ID lists, which would lose the
@@ -160,7 +196,9 @@ An authenticated invitee declines an invitation with
 The decline response contains the invitation with status `declined`. It uses
 the same contact matching and error behavior as acceptance. Apply
 [`resources/database/migration/08_Decline_Farm_Invitation.sql`](./resources/database/migration/08_Decline_Farm_Invitation.sql)
-before using this endpoint.
+before using this endpoint. Also apply
+[`resources/database/migration/19_Add_Declined_Farm_Invitation_Status.sql`](./resources/database/migration/19_Add_Declined_Farm_Invitation_Status.sql)
+to allow the `declined` status in the invitation table constraint.
 
 ## Farm API
 
