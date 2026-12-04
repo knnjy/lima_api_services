@@ -64,7 +64,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[frontend_origin] if frontend_origin else [],
     allow_methods=["GET", "POST", "PATCH", "DELETE"],
-    allow_headers=["Authorization", "Content-Type"],
+    allow_headers=["Authorization", "Content-Type", "X-Client-Info"],
 )
 app.include_router(authentication_router)
 app.include_router(chat_router)

@@ -46,7 +46,7 @@ class FarmInvitationRepository:
         except (APIError, httpx.HTTPError) as exc:
             logger.exception("Farm invitation recipient list failed")
             raise FarmInvitationDataAccessError from exc
-        return response.data
+        return self._include_inviter_emails(response.data)
 
     def get_farm_name(self, farm_id: str) -> str | None:
         try:

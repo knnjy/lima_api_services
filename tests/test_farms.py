@@ -13,7 +13,6 @@ from app.Farm.FarmMemberships.dao.farm_membership_repository import (
     FarmMembershipRepository,
 )
 from app.Farm.FarmManagement.dao.farm_repository import FarmAuthError, FarmRepository
-from app.Farm.FarmMemberships.dto.farm_membership_schema import FarmMembershipCreate
 from app.Farm.FarmManagement.dto.farm_schema import (
     FarmCreate,
     FarmListResponse,
@@ -62,7 +61,10 @@ class FarmServiceTests(unittest.TestCase):
         user_id = uuid4()
         farm_id = uuid4()
         farm_repository = Mock(spec=FarmRepository)
-        farm_repository.create.return_value = farm_row(farm_id, user_id)
+        farm_repository.create.return_value = {
+            "farm": farm_row(farm_id, user_id),
+            "membership": {"id": str(uuid4())},
+        }
         membership_repository = Mock(spec=FarmMembershipRepository)
         service = FarmService(farm_repository, membership_repository)
         farm = FarmCreate(
@@ -78,13 +80,7 @@ class FarmServiceTests(unittest.TestCase):
         self.assertEqual(result.created_by, user_id)
         farm_data = farm_repository.create.call_args.args[0]
         self.assertEqual(farm_data["created_by"], str(user_id))
-        membership_repository.create_membership.assert_called_once_with(
-            FarmMembershipCreate(
-                user_id=user_id,
-                farm_id=farm_id,
-                role_id=1,
-            )
-        )
+        membership_repository.create_membership.assert_not_called()
 
     def test_list_farms_returns_nested_items_and_fixed_page_metadata(self) -> None:
         user_id = uuid4()
@@ -139,7 +135,7 @@ class FarmServiceTests(unittest.TestCase):
         self.assertEqual(result.data, [])
         self.assertEqual(
             result.meta.model_dump(),
-            {"page": 1, "page_size": 20, "total": 0, "total_pages": 0},
+            {"page": 1, "page_size":  20, "total": 0, "total_pages": 0},
         )
 
     def test_get_farm_rejects_non_member(self) -> None:
@@ -312,6 +308,7 @@ class FarmControllerTests(unittest.TestCase):
             self.context.authenticated_user,
             [FarmRoleMembership(str(self.farm_id), "2")],
         )
+        self.service.update_farm.side_effect = FarmAccessDeniedError
 
         response = self.client.patch(
             f"/farms/{self.farm_id}",
@@ -319,7 +316,12 @@ class FarmControllerTests(unittest.TestCase):
         )
 
         self.assertEqual(response.status_code, 403)
-        self.service.update_farm.assert_not_called()
+        self.service.update_farm.assert_called_once_with(
+            self.farm_id,
+            FarmUpdate(farm_name="Updated Farm"),
+            [str(self.farm_id)],
+            [],
+        )
 
     def test_delete_rpc_authorization_error_returns_403(self) -> None:
         self.service.delete_farm.side_effect = FarmAccessDeniedError

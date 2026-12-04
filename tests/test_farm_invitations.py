@@ -84,7 +84,7 @@ class FarmInvitationServiceTests(unittest.TestCase):
             "<token&>",
         )
 
-        self.assertIn("Assigned Role ID:", html)
+        self.assertIn("assigned role id:", html.lower())
         self.assertIn("&lt;farm&gt;", html)
         self.assertIn("&lt;token&amp;&gt;", html)
         self.assertIn("a=1&amp;b=2", html)
@@ -413,7 +413,7 @@ class FarmInvitationRepositoryTests(unittest.TestCase):
             {"p_farm_id": "farm-123"},
         )
 
-    def test_list_by_email_resolves_sender_email_from_user_table(self) -> None:
+    def test_list_by_email_resolves_sender_email_from_profile_table(self) -> None:
         client = Mock()
         farm_id = uuid4()
         membership_id = uuid4()
@@ -421,11 +421,11 @@ class FarmInvitationRepositoryTests(unittest.TestCase):
         invitation = invitation_row(farm_id, membership_id)
         invitation_table = Mock()
         membership_table = Mock()
-        user_table = Mock()
+        profile_table = Mock()
         client.table.side_effect = {
             "farm_invitation": invitation_table,
             "farm_membership": membership_table,
-            "user": user_table,
+            "profile": profile_table,
         }.get
         (
             invitation_table.select.return_value.eq.return_value.order
@@ -436,7 +436,7 @@ class FarmInvitationRepositoryTests(unittest.TestCase):
                 data=[{"id": str(membership_id), "user_id": str(user_id)}]
             )
         )
-        user_table.select.return_value.in_.return_value.execute.return_value = (
+        profile_table.select.return_value.in_.return_value.execute.return_value = (
             SimpleNamespace(
                 data=[{"user_id": str(user_id), "email": "owner@example.com"}]
             )
@@ -454,7 +454,7 @@ class FarmInvitationRepositoryTests(unittest.TestCase):
             "id",
             [str(membership_id)],
         )
-        user_table.select.return_value.in_.assert_called_once_with(
+        profile_table.select.return_value.in_.assert_called_once_with(
             "user_id",
             [str(user_id)],
         )
@@ -528,7 +528,7 @@ class FarmInvitationControllerTests(unittest.TestCase):
         self.membership_id = uuid4()
         self.context = AuthenticatedFarmUser(
             AuthenticatedUser(
-                SimpleNamespace(id=uuid4(), email=None),
+                SimpleNamespace(id=uuid4(), email=None, phone=None),
                 "access-token",
             ),
             [

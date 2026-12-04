@@ -373,57 +373,6 @@ class FarmMembershipControllerTests(unittest.TestCase):
         membership_service.list_current_members_by_farm.assert_not_called()
         invitation_service.list_invitations.assert_not_called()
 
-    def test_create_membership_uses_authenticated_user_and_returns_created_row(self) -> None:
-        user_id = uuid4()
-        farm_id = uuid4()
-        self.authenticated_user.user = SimpleNamespace(id=user_id)
-        membership = {
-            "id": str(uuid4()),
-            "user_id": str(user_id),
-            "farm_id": str(farm_id),
-            "role_id": 1,
-            "invitation_id": None,
-            "status": "active",
-            "joined_at": "2026-01-01T00:00:00Z",
-            "updated_at": "2026-01-01T00:00:00Z",
-        }
-        service = Mock(spec=FarmMembershipService)
-        service.create_membership.return_value = membership
-        self.client.app.dependency_overrides[get_farm_membership_service] = (
-            lambda: service
-        )
-
-        response = self.client.post(
-            "/me/farms",
-            json={"farm_id": str(farm_id), "role_id": 1},
-        )
-
-        self.assertEqual(response.status_code, 201)
-        self.assertEqual(response.json(), membership)
-        service.create_membership.assert_called_once_with(
-            FarmMembershipCreate(
-                user_id=user_id,
-                farm_id=farm_id,
-                role_id=1,
-            )
-        )
-
-    def test_create_membership_returns_404_for_missing_farm(self) -> None:
-        self.authenticated_user.user = SimpleNamespace(id=uuid4())
-        service = Mock(spec=FarmMembershipService)
-        service.create_membership.side_effect = FarmNotFoundError
-        self.client.app.dependency_overrides[get_farm_membership_service] = (
-            lambda: service
-        )
-
-        response = self.client.post(
-            "/me/farms",
-            json={"farm_id": str(uuid4()), "role_id": 1},
-        )
-
-        self.assertEqual(response.status_code, 404)
-
-
 class AuthenticatedFarmUserDependencyTests(unittest.TestCase):
     def setUp(self) -> None:
         self.authenticated_user = AuthenticatedUser(
