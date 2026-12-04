@@ -72,6 +72,16 @@ sender address in `EMAIL_FROM` must be verified in Brevo.
 Browser requests are allowed only from the origin derived from `FRONTEND_URL`;
 its scheme, hostname, and port must match the browser's `Origin` header.
 
+Farm invitation token retrieval and creation also require
+`FARM_INVITATION_ENCRYPTION_KEY`, a Fernet key. Generate one with
+`python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`
+and store it securely in the repository-root `.env` or process environment.
+Keep this key stable; rotating it requires re-encrypting stored invitation
+tokens. Apply
+[`resources/database/migration/07_Add_Encrypted_Farm_Invitation_Token.sql`](./resources/database/migration/07_Add_Encrypted_Farm_Invitation_Token.sql)
+to add encrypted token storage. Tokens created before this migration cannot be
+retrieved from storage.
+
 ## Authentication API
 
 The authentication router is registered by `app/main.py`.
@@ -102,12 +112,48 @@ The response contains a new access token and refresh token. Replace both saved
 tokens with the returned values. If the refresh token is expired or invalid,
 the endpoint returns `401` and the user must sign in again.
 
+## Chat API
+
+`POST /chat` accepts a prompt and returns a single response. It requires the
+same bearer token as the other protected API endpoints:
+
+```json
+{"prompt": "Hello"}
+```
+
+```json
+{"response": "Hello! How can I help?"}
+```
+
+The default provider is local Ollama. Configure `CHAT_PROVIDER=ollama`,
+`OLLAMA_BASE_URL` (default `http://localhost:11434`), and `OLLAMA_MODEL`
+(default `llama3.2`). To use OpenAI, set `CHAT_PROVIDER=openai`,
+`OPENAI_API_KEY`, and optionally `OPENAI_MODEL` (default `gpt-4o-mini`).
+Keep the OpenAI key in the server environment; it is never sent to clients.
+Prompts must be 1–4000 characters. An unavailable or unconfigured provider
+returns `503`.
+
 ## Farm Membership API
 
 Use `GET /me/farms` with the same bearer token to retrieve the authenticated
 user's active `farm_membership` rows, ordered by `joined_at`. The repository
 filters by the verified user's ID and `status = "active"` so it returns only
 that user's active memberships.
+
+Farm owners can use
+`GET /me/farms/{farm_id}/memberships` to list active members and pending
+invitations for a farm. The response includes the active-member count and
+member names. Active members include a `membership_id` for removal. Active-
+member email and phone are `null` because those values are stored in Supabase
+Auth and this API does not expose other users' auth records; pending invitations
+include their `invitation_id` and contact details from the invitation records.
+Owners can remove an active non-owner member with
+`DELETE /me/farms/{farm_id}/memberships/{membership_id}`. Removal sets the
+membership status to `removed`; owner memberships and the caller's own
+membership cannot be removed through this endpoint.
+Apply
+[`resources/database/migration/18_Remove_Farm_Membership_Rpc.sql`](./resources/database/migration/18_Remove_Farm_Membership_Rpc.sql)
+to enable the owner-checked database operation.
 
 The shared authenticated farm context preserves each farm and role as a pair;
 it does not combine them into separate ID lists, which would lose the
@@ -142,6 +188,20 @@ transaction. Invalid tokens return `404`, contact mismatches return `403`,
 expired or already-used invitations return `422`, and database errors return
 `503`.
 
+An authenticated invitee declines an invitation with
+`POST /invitations/decline` using the same invitation token payload:
+
+```json
+{"invitation_token": "the-one-time-token"}
+```
+
+The decline response contains the invitation with status `declined`. It uses
+the same contact matching and error behavior as acceptance. Apply
+[`resources/database/migration/08_Decline_Farm_Invitation.sql`](./resources/database/migration/08_Decline_Farm_Invitation.sql)
+before using this endpoint. Also apply
+[`resources/database/migration/19_Add_Declined_Farm_Invitation_Status.sql`](./resources/database/migration/19_Add_Declined_Farm_Invitation_Status.sql)
+to allow the `declined` status in the invitation table constraint.
+
 ## Farm API
 
 Farm CRUD uses `GET /farms` and `POST /farms`, plus
@@ -151,3 +211,7 @@ on farms where the user has an active membership. Creating a farm assigns the
 authenticated user as its creator and creates an owner membership. Only an
 owner (`role_id = 1`) may update or delete a farm; workers receive `403` for
 those operations.
+
+`GET /farms` returns the first 20 accessible farms in a `data` array, with each
+farm's location and the signed-in user's membership role nested in the item.
+The `meta` object includes `page`, `page_size`, `total`, and `total_pages`.

@@ -10,6 +10,8 @@ from pydantic import (
     model_validator,
 )
 
+from app.IdentityAndAccess.dto.user_preferences_schema import UserPreferencesResponse
+
 
 class ProfileCreateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -111,3 +113,15 @@ class ProfileResponse(BaseModel):
     profile_photo_path: str | None
     created_at: datetime
     updated_at: datetime
+
+
+class UserProfileResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    profile: ProfileResponse | None
+    preferences: UserPreferencesResponse | None
+
+
+class UserProfileStatusResponse(BaseModel):
+    has_profile: bool
+    has_user_preferences: bool

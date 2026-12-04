@@ -35,6 +35,21 @@ class ProfileRepository:
 
         return response.data[0] if response.data else None
 
+    def exists_by_user_id(self, user_id: str) -> bool:
+        try:
+            response = (
+                self._client.table("profile")
+                .select("user_id")
+                .eq("user_id", user_id)
+                .limit(1)
+                .execute()
+            )
+        except (APIError, httpx.HTTPError) as exc:
+            logger.exception("Profile existence lookup failed")
+            raise ProfileDataAccessError from exc
+
+        return bool(response.data)
+
     def create(self, profile_data: dict[str, object]) -> dict[str, object]:
         try:
             response = (

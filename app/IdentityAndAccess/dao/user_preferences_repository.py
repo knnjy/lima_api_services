@@ -35,6 +35,21 @@ class UserPreferencesRepository:
 
         return response.data[0] if response.data else None
 
+    def exists_by_user_id(self, user_id: str) -> bool:
+        try:
+            response = (
+                self._client.table("user_preferences")
+                .select("user_id")
+                .eq("user_id", user_id)
+                .limit(1)
+                .execute()
+            )
+        except (APIError, httpx.HTTPError) as exc:
+            logger.exception("User preferences existence lookup failed")
+            raise UserPreferencesDataAccessError from exc
+
+        return bool(response.data)
+
     def create(
         self,
         preferences_data: dict[str, object],

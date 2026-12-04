@@ -1,11 +1,17 @@
 from uuid import UUID
 
-from fastapi import Depends, HTTPException, Response, status
+from fastapi import Depends, HTTPException, Query, Response, status
 
+from app.LivestockRegistry.dto.animal_group_detail_response import AnimalGroupDetail
 from app.LivestockRegistry.dto.animal_group_schema import (
+    AnimalGroupCatalogResponse,
+    AnimalListResponse,
     AnimalGroupCreate,
     AnimalGroupResponse,
     AnimalGroupUpdate,
+)
+from app.LivestockRegistry.dto.species_animal_counts import (
+    AnimalGroupSpeciesCountResponse,
 )
 from app.LivestockRegistry.services.animal_group_service import (
     AnimalGroupFarmAccessDeniedError,
@@ -25,13 +31,68 @@ from app.common.dependencies.farm_access import (
 
 
 class AnimalGroupController:
+    def catalog_by_farm(
+        self,
+        farm_id: UUID,
+        context: AuthenticatedFarmUser = Depends(get_authenticated_farm_user),
+        animal_group_service: AnimalGroupService = Depends(
+            get_animal_group_service
+        ),
+    ) -> AnimalGroupCatalogResponse:
+        try:
+            return animal_group_service.catalog_by_farm(
+                farm_id,
+                self._farm_ids(context),
+            )
+        except AnimalGroupFarmAccessDeniedError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You do not have access to this farm",
+            ) from exc
+        except AnimalGroupUnavailableError as exc:
+            raise self._unavailable_error() from exc
+
+    def get_species_counts(
+        self,
+        farm_id: UUID,
+        context: AuthenticatedFarmUser = Depends(get_authenticated_farm_user),
+        animal_group_service: AnimalGroupService = Depends(
+            get_animal_group_service
+        ),
+    ) -> AnimalGroupSpeciesCountResponse:
+        try:
+            return animal_group_service.get_species_counts(
+                farm_id,
+                self._farm_ids(context),
+            )
+        except AnimalGroupFarmAccessDeniedError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You do not have access to this farm",
+            ) from exc
+        except AnimalGroupUnavailableError as exc:
+            raise self._unavailable_error() from exc
+
     def list_animal_groups(
         self,
+        farm_id: UUID,
+        page: int = Query(default=1, ge=1),
+        page_size: int = Query(default=10, ge=1, le=50),
         context: AuthenticatedFarmUser = Depends(get_authenticated_farm_user),
         animal_group_service: AnimalGroupService = Depends(get_animal_group_service),
-    ) -> list[AnimalGroupResponse]:
+    ) -> AnimalListResponse:
         try:
-            return animal_group_service.list_animal_groups(self._farm_ids(context))
+            return animal_group_service.list_animal_groups(
+                farm_id,
+                self._farm_ids(context),
+                page,
+                page_size,
+            )
+        except AnimalGroupFarmAccessDeniedError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You do not have access to this farm",
+            ) from exc
         except AnimalGroupUnavailableError as exc:
             raise self._unavailable_error() from exc
 
@@ -64,7 +125,7 @@ class AnimalGroupController:
         animal_group_id: UUID,
         context: AuthenticatedFarmUser = Depends(get_authenticated_farm_user),
         animal_group_service: AnimalGroupService = Depends(get_animal_group_service),
-    ) -> AnimalGroupResponse:
+    ) -> AnimalGroupDetail:
         try:
             return animal_group_service.get_animal_group(
                 animal_group_id,

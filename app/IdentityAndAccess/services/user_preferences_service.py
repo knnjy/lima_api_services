@@ -40,6 +40,12 @@ class UserPreferencesService:
 
         return UserPreferencesResponse.model_validate(row)
 
+    def has_user_preferences(self, user_id: UUID) -> bool:
+        try:
+            return self._repository.exists_by_user_id(str(user_id))
+        except UserPreferencesDataAccessError as exc:
+            raise UserPreferencesUnavailableError from exc
+
     def create_user_preferences(
         self,
         preferences: UserPreferencesCreateRequest,

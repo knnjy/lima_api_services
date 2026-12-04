@@ -6,7 +6,7 @@ from app.Authentication.dependencies import (
 )
 from app.LivestockRegistry.dao.species_repository import SpeciesRepository
 from app.LivestockRegistry.services.species_service import SpeciesService
-from app.core.db.supabase_client import create_authenticated_supabase_client
+from app.common.connections.db.supabase_client import create_authenticated_supabase_client
 
 
 def get_species_service(

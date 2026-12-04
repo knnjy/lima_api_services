@@ -13,19 +13,30 @@ from app.common.dependencies.farm_access import (
     FarmRoleMembership,
     get_authenticated_farm_user,
 )
-from app.LivestockRegistry.router.farm_membership_router import router
+from app.Farm.FarmMemberships.router.farm_membership_router import (
+    farm_memberships_router,
+    router,
+)
 
-from app.LivestockRegistry.dao.farm_membership_repository import (
+from app.Farm.FarmMemberships.dao.farm_membership_repository import (
     FarmMembershipDataAccessError,
     FarmMembershipRepository,
 )
-from app.LivestockRegistry.utils.membership_dependencies import get_farm_membership_service
-from app.LivestockRegistry.services.farm_membership_service import (
+from app.Farm.FarmInvitations.utils.farm_invitation_dependencies import (
+    get_farm_invitation_service,
+)
+from app.Farm.FarmMemberships.utils.membership_dependencies import (
+    get_farm_membership_service,
+)
+from app.Farm.FarmMemberships.services.farm_membership_service import (
     FarmNotFoundError,
     FarmMembershipService,
     FarmMembershipUnavailableError,
 )
-from app.LivestockRegistry.dto.farm_membership_schema import FarmMembershipCreate
+from app.Farm.FarmMemberships.dto.farm_membership_schema import (
+    FarmMembershipCreate,
+    MembershipResponse,
+)
 
 
 class FarmMembershipRepositoryTests(unittest.TestCase):
@@ -53,6 +64,26 @@ class FarmMembershipRepositoryTests(unittest.TestCase):
         )
         query.order.assert_called_once_with("joined_at")
         query.execute.assert_called_once_with()
+
+    def test_get_profiles_by_user_ids_selects_member_details(self) -> None:
+        profiles = [{"user_id": "user-123", "first_name": "Alex"}]
+        query = Mock()
+        query.select.return_value = query
+        query.in_.return_value = query
+        query.execute.return_value = SimpleNamespace(data=profiles)
+        client = Mock()
+        client.table.return_value = query
+
+        result = FarmMembershipRepository(client).get_profiles_by_user_ids(
+            ["user-123"]
+        )
+
+        self.assertEqual(result, profiles)
+        client.table.assert_called_once_with("profile")
+        query.select.assert_called_once_with(
+            "user_id,first_name,middle_name,last_name,suffix"
+        )
+        query.in_.assert_called_once_with("user_id", ["user-123"])
 
     def test_database_failure_is_reported(self) -> None:
         query = Mock()
@@ -116,6 +147,50 @@ class FarmMembershipServiceTests(unittest.TestCase):
         self.assertEqual(result, memberships)
         repository.get_active_memberships.assert_called_once_with("user-123")
 
+    def test_list_current_members_by_farm_enriches_active_members(self) -> None:
+        membership_id = uuid4()
+        repository = Mock(spec=FarmMembershipRepository)
+        repository.list_by_farm.return_value = [
+            {
+                "id": str(membership_id),
+                "user_id": "user-123",
+                "role_id": 2,
+                "status": "active",
+            },
+            {
+                "user_id": "user-removed",
+                "role_id": 2,
+                "status": "removed",
+            },
+        ]
+        repository.get_profiles_by_user_ids.return_value = [
+            {
+                "user_id": "user-123",
+                "first_name": "Alex",
+                "last_name": "Rivera",
+            },
+        ]
+
+        result = FarmMembershipService(repository).list_current_members_by_farm(
+            "farm-123"
+        )
+
+        self.assertEqual(
+            result,
+            [
+                MembershipResponse(
+                    membership_id=membership_id,
+                    email=None,
+                    member_name="Alex Rivera",
+                    role_id=2,
+                    role_name="Worker",
+                )
+            ],
+        )
+        repository.get_profiles_by_user_ids.assert_called_once_with(
+            ["user-123"]
+        )
+
     def test_repository_failure_is_reported_as_unavailable(self) -> None:
         repository = Mock(spec=FarmMembershipRepository)
         repository.get_active_memberships.side_effect = FarmMembershipDataAccessError
@@ -159,6 +234,7 @@ class FarmMembershipControllerTests(unittest.TestCase):
     def setUp(self) -> None:
         app = FastAPI()
         app.include_router(router)
+        app.include_router(farm_memberships_router)
         self.client = TestClient(app)
         self.authenticated_user = AuthenticatedUser(
             SimpleNamespace(id="user-123"),
@@ -195,6 +271,107 @@ class FarmMembershipControllerTests(unittest.TestCase):
         response = self.client.get("/me/farms")
 
         self.assertEqual(response.status_code, 503)
+
+    def test_list_farm_memberships_returns_members_and_pending_invitations(self) -> None:
+        farm_id = uuid4()
+        membership_id = uuid4()
+        invitation_id = uuid4()
+        membership_service = Mock(spec=FarmMembershipService)
+        membership_service.list_current_members_by_farm.return_value = [
+            MembershipResponse(
+                membership_id=membership_id,
+                email=None,
+                member_name="Alex Rivera",
+                role_id=2,
+                role_name="Worker",
+            )
+        ]
+        invitation_service = Mock()
+        invitation_service.list_invitations.return_value = [
+            SimpleNamespace(
+                invitation_id=invitation_id,
+                email="invitee@example.com",
+                phone=None,
+                status="pending",
+                role_id=2,
+            ),
+            SimpleNamespace(
+                invitation_id=uuid4(),
+                email="accepted@example.com",
+                phone=None,
+                status="accepted",
+                role_id=2,
+            ),
+        ]
+        self.client.app.dependency_overrides[get_authenticated_farm_user] = (
+            lambda: AuthenticatedFarmUser(
+                self.authenticated_user,
+                [FarmRoleMembership(str(farm_id), "1")],
+            )
+        )
+        self.client.app.dependency_overrides[get_farm_membership_service] = (
+            lambda: membership_service
+        )
+        self.client.app.dependency_overrides[get_farm_invitation_service] = (
+            lambda: invitation_service
+        )
+
+        response = self.client.get(f"/me/farms/{farm_id}/memberships")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json(),
+            {
+                "memberships": [
+                    {
+                        "membership_id": str(membership_id),
+                        "email": None,
+                        "phone": None,
+                        "member_name": "Alex Rivera",
+                        "role_id": 2,
+                        "role_name": "Worker",
+                    }
+                ],
+                "total_count": 1,
+                "pending_invitations": [
+                    {
+                        "invitation_id": str(invitation_id),
+                        "email": "invitee@example.com",
+                        "phone": None,
+                        "member_name": None,
+                        "role_id": 2,
+                        "role_name": "Worker",
+                    }
+                ],
+            },
+        )
+        membership_service.list_current_members_by_farm.assert_called_once_with(
+            str(farm_id)
+        )
+        invitation_service.list_invitations.assert_called_once_with(farm_id)
+
+    def test_list_farm_memberships_rejects_non_owner(self) -> None:
+        farm_id = uuid4()
+        membership_service = Mock(spec=FarmMembershipService)
+        invitation_service = Mock()
+        self.client.app.dependency_overrides[get_authenticated_farm_user] = (
+            lambda: AuthenticatedFarmUser(
+                self.authenticated_user,
+                [FarmRoleMembership(str(farm_id), "2")],
+            )
+        )
+        self.client.app.dependency_overrides[get_farm_membership_service] = (
+            lambda: membership_service
+        )
+        self.client.app.dependency_overrides[get_farm_invitation_service] = (
+            lambda: invitation_service
+        )
+
+        response = self.client.get(f"/me/farms/{farm_id}/memberships")
+
+        self.assertEqual(response.status_code, 403)
+        membership_service.list_current_members_by_farm.assert_not_called()
+        invitation_service.list_invitations.assert_not_called()
 
     def test_create_membership_uses_authenticated_user_and_returns_created_row(self) -> None:
         user_id = uuid4()
