@@ -12,6 +12,9 @@ from app.LivestockRegistry.dto.animal_group_detail_response import (
     AnimalGroupDetail,
     LifecycleHistoryItem,
 )
+from app.Health.Vaccination.dto.vaccination_schema import (
+    VaccinationRecordSummary,
+)
 from app.LivestockRegistry.dto.animal_group_schema import (
     AnimalGroupCatalogItem,
     AnimalGroupCatalogResponse,
@@ -162,7 +165,18 @@ class AnimalGroupService:
         animal_group_id: UUID,
         farm_ids: list[str],
     ) -> AnimalGroupDetail:
-        row = self._get_row(animal_group_id, farm_ids)
+        if not farm_ids:
+            raise AnimalGroupNotFoundError
+        try:
+            row = self._repository.get_details_by_id(
+                str(animal_group_id),
+                farm_ids,
+            )
+        except AnimalGroupDataAccessError as exc:
+            raise AnimalGroupUnavailableError from exc
+        if row is None:
+            raise AnimalGroupNotFoundError
+
         try:
             event_rows = self._lifecycle_event_repository.list_by_animal_group(
                 str(animal_group_id)
@@ -209,8 +223,19 @@ class AnimalGroupService:
                 )
             )
 
+        vaccination_rows = row.get("vaccinations")
+        if not isinstance(vaccination_rows, list):
+            raise AnimalGroupUnavailableError(
+                "Animal-group details returned invalid vaccination data"
+            )
+        vaccinations = [
+            VaccinationRecordSummary.model_validate(record)
+            for record in vaccination_rows
+        ]
+
         return AnimalGroupDetail(
             data=self._to_animal_group_response(row),
+            vaccinations=vaccinations,
             history=history,
             history_total=len(history),
         )

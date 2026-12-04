@@ -9,6 +9,16 @@ from supabase import Client
 _ANIMAL_WITH_SPECIES_SELECT = (
     "*, species:species!animal_species_id_fkey(species_name)"
 )
+_ANIMAL_DETAILS_SELECT = (
+    "*, "
+    "species:species!animal_species_id_fkey(species_name), "
+    "breed:breed!fk_animal_breed(breed_name), "
+    "animal_group:animal_group!fk_animal_group(group_name), "
+    "farm:farm!animal_farm_id_fkey(farm_name), "
+    "vaccinations:vaccination_record!vaccination_record_animal_fk("
+    "vaccination_id,schedule_id,created_by,vaccine_id,vaccinator,"
+    "dosage_given,outcome,vaccinated_on,remarks,deleted_at)"
+)
 
 logger = logging.getLogger(__name__)
 
@@ -133,16 +143,13 @@ class AnimalRepository:
         try:
             response = (
                 self._client.table("animal")
-                .select(
-                    "*, "
-                    "species:species!animal_species_id_fkey(species_name), "
-                    "breed:breed!fk_animal_breed(breed_name), "
-                    "animal_group:animal_group!fk_animal_group(group_name), "
-                    "farm:farm!animal_farm_id_fkey(farm_name)"
-                )
+                .select(_ANIMAL_DETAILS_SELECT)
                 .eq("animal_id", animal_id)
                 .in_("farm_id", farm_ids)
                 .is_("deleted_at", "null")
+                .is_("vaccinations.deleted_at", "null")
+                .order("vaccinated_on", desc=True, foreign_table="vaccinations")
+                .order("vaccination_id", foreign_table="vaccinations")
                 .execute()
             )
         except (APIError, httpx.HTTPError) as exc:

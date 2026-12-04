@@ -5,6 +5,9 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict
 
+from app.Health.Vaccination.dto.vaccination_schema import (
+    VaccinationRecordSummary as VaccinationRecord,
+)
 from app.LivestockRegistry.dto.animal_literal import AnimalSex, AnimalStatus
 from app.common.dto.page_meta_dto import PageMeta
 
@@ -51,9 +54,11 @@ class AnimalDetails(BaseModel):
     current_status: AnimalStatus
     remarks: str | None = None
 
+
 class AnimalDetailsResponse(BaseModel):
     farm_name: str | None = None
     data: AnimalDetails
+    vaccinations: list[VaccinationRecord] | None = None
     history: list[AnimalLifecycleHistoryItem]
 
 

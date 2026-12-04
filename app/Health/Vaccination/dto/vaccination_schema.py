@@ -122,6 +122,20 @@ class VaccinationRecordResponse(BaseModel):
     deleted_at: datetime | None
 
 
+class VaccinationRecordSummary(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    vaccination_id: UUID
+    schedule_id: UUID | None
+    created_by: UUID
+    vaccine_id: UUID
+    vaccinator: str | None
+    dosage_given: str | None
+    outcome: str | None
+    vaccinated_on: date
+    remarks: str | None
+
+
 class VaccinationRecordListResponse(BaseModel):
     data: list[VaccinationRecordResponse]
     meta: PageMeta

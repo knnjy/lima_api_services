@@ -22,6 +22,7 @@ from app.LivestockRegistry.dto.animal_response import (
     AnimalLifecycleHistoryItem,
     AnimalListResponse,
     AnimalResponse,
+    VaccinationRecord,
 )
 from app.LivestockRegistry.dto.species_animal_counts import (
     AnimalSpeciesCountResponse,
@@ -234,6 +235,15 @@ class AnimalService:
             )
             for event_row in event_rows
         ]
+        vaccination_rows = row.get("vaccinations")
+        if not isinstance(vaccination_rows, list):
+            raise AnimalUnavailableError(
+                "Animal details returned invalid vaccination data"
+            )
+        vaccinations = [
+            VaccinationRecord.model_validate(record)
+            for record in vaccination_rows
+        ]
         return AnimalDetailsResponse(
             farm_name=self._related_name(row, "farm", "farm_name"),
             data=AnimalDetails(
@@ -253,6 +263,7 @@ class AnimalService:
                 current_status=row["current_status"],
                 remarks=row.get("remarks"),
             ),
+            vaccinations=vaccinations,
             history=history,
         )
 

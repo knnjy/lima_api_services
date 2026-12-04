@@ -3,6 +3,9 @@ from typing import Literal
 from uuid import UUID
 from pydantic import BaseModel
 
+from app.Health.Vaccination.dto.vaccination_schema import (
+    VaccinationRecordSummary,
+)
 from app.LivestockRegistry.dto.animal_group_schema import AnimalGroupResponse
 
 EventType = Literal[
@@ -26,5 +29,6 @@ class LifecycleHistoryItem(BaseModel):
 
 class AnimalGroupDetail(BaseModel):
     data: AnimalGroupResponse
+    vaccinations: list[VaccinationRecordSummary] | None = None
     history: list[LifecycleHistoryItem] 
     history_total: int                 
