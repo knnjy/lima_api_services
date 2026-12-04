@@ -1,7 +1,7 @@
 from typing import Any
 from uuid import UUID
 
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Response, status
 
 from app.Authentication.dependencies import (
     AuthenticatedUser,
@@ -18,11 +18,14 @@ from app.Farm.FarmManagement.constants import FARM_ROLE_NAMES
 from app.Farm.FarmMemberships.dto.farm_membership_schema import (
     MembershipListResponse,
     MembershipResponse,
+    PendingInvitationResponse,
 )
 from app.Farm.FarmMemberships.utils.membership_dependencies import (
     get_farm_membership_service,
 )
 from app.Farm.FarmMemberships.services.farm_membership_service import (
+    FarmMembershipNotFoundError,
+    FarmMembershipRemovalNotAllowedError,
     FarmMembershipService,
     FarmMembershipUnavailableError,
 )
@@ -88,7 +91,8 @@ class FarmMembershipController:
                     detail="Farm membership service is unavailable",
                 ) from exc
             pending_invitations.append(
-                MembershipResponse(
+                PendingInvitationResponse(
+                    invitation_id=invitation.invitation_id,
                     email=invitation.email,
                     phone=invitation.phone,
                     member_name=None,
@@ -102,6 +106,40 @@ class FarmMembershipController:
             total_count=len(memberships),
             pending_invitations=pending_invitations,
         )
+
+    def remove_farm_membership(
+        self,
+        farm_id: UUID,
+        membership_id: UUID,
+        context: AuthenticatedFarmUser = Depends(get_authenticated_farm_user),
+        membership_service: FarmMembershipService = Depends(
+            get_farm_membership_service
+        ),
+    ) -> Response:
+        self._require_owner(context, farm_id)
+        try:
+            membership_service.remove_membership(
+                str(farm_id),
+                str(membership_id),
+                str(context.authenticated_user.user.id),
+            )
+        except FarmMembershipNotFoundError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Farm membership not found",
+            ) from exc
+        except FarmMembershipRemovalNotAllowedError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Farm owners and your own membership cannot be removed",
+            ) from exc
+        except FarmMembershipUnavailableError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Farm membership service is unavailable",
+            ) from exc
+
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
 
     @staticmethod
     def _require_owner(

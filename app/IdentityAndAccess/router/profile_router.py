@@ -9,6 +9,7 @@ from app.IdentityAndAccess.controllers.user_preferences_controller import (
 from app.IdentityAndAccess.dto.profile_schema import (
     ProfileResponse,
     UserProfileResponse,
+    UserProfileStatusResponse,
 )
 from app.IdentityAndAccess.dto.user_preferences_schema import (
     UserPreferencesResponse,
@@ -18,6 +19,13 @@ from app.IdentityAndAccess.dto.user_preferences_schema import (
 router = APIRouter(prefix="/me", tags=["me"])
 controller = ProfileController()
 preferences_controller = UserPreferencesController()
+
+router.add_api_route(
+    "/profile-status",
+    preferences_controller.get_my_profile_status,
+    methods=["GET"],
+    response_model=UserProfileStatusResponse,
+)
 
 router.add_api_route(
     "/profile",

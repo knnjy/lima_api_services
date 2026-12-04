@@ -49,6 +49,55 @@ class FarmMembershipRepository:
 
         return response.data
 
+    def get_membership_by_id(
+        self,
+        farm_id: str,
+        membership_id: str,
+    ) -> dict[str, object] | None:
+        try:
+            response = (
+                self._client.table("farm_membership")
+                .select("id,user_id,role_id,status")
+                .eq("farm_id", farm_id)
+                .eq("id", membership_id)
+                .limit(1)
+                .execute()
+            )
+        except (APIError, httpx.HTTPError) as exc:
+            logger.exception("Farm membership lookup by ID failed")
+            raise FarmMembershipDataAccessError from exc
+
+        return response.data[0]
+
+    def remove_membership(
+        self,
+        farm_id: str,
+        membership_id: str,
+    ) -> dict[str, object] | None:
+        try:
+            response = self._client.rpc(
+                "remove_farm_membership",
+                {
+                    "p_farm_id": farm_id,
+                    "p_membership_id": membership_id,
+                },
+            ).execute()
+        except (APIError, httpx.HTTPError) as exc:
+            logger.exception("Farm membership removal failed")
+            raise FarmMembershipDataAccessError from exc
+
+        if not response.data:
+            return None
+        if (
+            not isinstance(response.data, list)
+            or not isinstance(response.data[0], dict)
+        ):
+            raise FarmMembershipDataAccessError(
+                "Farm membership removal returned an invalid response"
+            )
+
+        return response.data[0] if response.data else None
+
     def get_profiles_by_user_ids(
         self,
         user_ids: list[str],

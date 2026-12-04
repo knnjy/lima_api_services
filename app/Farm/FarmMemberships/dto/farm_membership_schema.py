@@ -41,6 +41,18 @@ class FarmMembershipResponse(BaseModel):
 class MembershipResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
+    membership_id: uuid.UUID
+    email: str | None
+    phone: str | None = None
+    member_name: str | None
+    role_id: int
+    role_name: str
+
+
+class PendingInvitationResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    invitation_id: uuid.UUID
     email: str | None
     phone: str | None = None
     member_name: str | None
@@ -53,4 +65,4 @@ class MembershipListResponse(BaseModel):
 
     memberships: list[MembershipResponse]
     total_count: int
-    pending_invitations: list[MembershipResponse]
+    pending_invitations: list[PendingInvitationResponse]

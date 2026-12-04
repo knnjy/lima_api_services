@@ -1,4 +1,4 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, status
 
 from app.Farm.FarmMemberships.controllers.farm_membership_controllers import (
     FarmMembershipController,
@@ -27,4 +27,11 @@ farm_memberships_router.add_api_route(
     controller.list_farm_memberships,
     methods=["GET"],
     response_model=MembershipListResponse,
+)
+
+farm_memberships_router.add_api_route(
+    "/{membership_id}",
+    controller.remove_farm_membership,
+    methods=["DELETE"],
+    status_code=status.HTTP_204_NO_CONTENT,
 )

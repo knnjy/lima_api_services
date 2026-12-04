@@ -40,6 +40,12 @@ class ProfileService:
 
         return ProfileResponse.model_validate(profile)
 
+    def has_profile(self, user_id: UUID) -> bool:
+        try:
+            return self._repository.exists_by_user_id(str(user_id))
+        except ProfileDataAccessError as exc:
+            raise ProfileUnavailableError from exc
+
     def create_profile(
         self,
         profile: ProfileCreateRequest,

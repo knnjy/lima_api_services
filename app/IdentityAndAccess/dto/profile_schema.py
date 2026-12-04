@@ -120,3 +120,8 @@ class UserProfileResponse(BaseModel):
 
     profile: ProfileResponse | None
     preferences: UserPreferencesResponse | None
+
+
+class UserProfileStatusResponse(BaseModel):
+    has_profile: bool
+    has_user_preferences: bool

@@ -23,8 +23,6 @@ from app.Farm.FarmManagement.dto.farm_schema import (
 )
 from app.LivestockRegistry.errors import FarmNotFoundError
 
-
-OWNER_ROLE_ID = "1"
 FARM_LIST_PAGE_SIZE = 10
 
 

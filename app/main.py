@@ -7,6 +7,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.Authentication import router as authentication_router
+from app.Chatbot.router.chat_router import router as chat_router
 from app.IdentityAndAccess.router.profile_router import router as profile_router
 from app.Farm.FarmManagement.router.farm_router import router as farm_crud_router
 from app.Farm.FarmMemberships.router.farm_membership_router import (
@@ -63,6 +64,7 @@ app.add_middleware(
     allow_headers=["Authorization", "Content-Type"],
 )
 app.include_router(authentication_router)
+app.include_router(chat_router)
 app.include_router(profile_router)
 app.include_router(farm_crud_router)
 app.include_router(farm_router)

@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from app.Farm.FarmMemberships.dao.farm_membership_repository import (
     FarmMembershipDataAccessError,
     FarmMembershipRepository,
@@ -17,6 +19,14 @@ class FarmNotFoundError(Exception):
     pass
 
 
+class FarmMembershipNotFoundError(Exception):
+    pass
+
+
+class FarmMembershipRemovalNotAllowedError(Exception):
+    pass
+
+
 class FarmMembershipService:
     def __init__(self, repository: FarmMembershipRepository) -> None:
         self._repository = repository
@@ -32,6 +42,47 @@ class FarmMembershipService:
             return self._repository.list_by_farm(farm_id)
         except FarmMembershipDataAccessError as exc:
             raise FarmMembershipUnavailableError from exc
+
+    def remove_membership(
+        self,
+        farm_id: str,
+        membership_id: str,
+        requesting_user_id: str,
+    ) -> dict[str, object]:
+        try:
+            membership = self._repository.get_membership_by_id(
+                farm_id,
+                membership_id,
+            )
+        except FarmMembershipDataAccessError as exc:
+            raise FarmMembershipUnavailableError from exc
+
+        if membership is None or membership.get("status") != "active":
+            raise FarmMembershipNotFoundError
+
+        try:
+            role_id = int(membership["role_id"])
+            member_user_id = str(membership["user_id"])
+        except (KeyError, TypeError, ValueError) as exc:
+            raise FarmMembershipUnavailableError(
+                "Farm membership returned invalid data"
+            ) from exc
+
+        if role_id == 1 or member_user_id == requesting_user_id:
+            raise FarmMembershipRemovalNotAllowedError
+
+        try:
+            removed_membership = self._repository.remove_membership(
+                farm_id,
+                membership_id,
+            )
+        except FarmMembershipDataAccessError as exc:
+            raise FarmMembershipUnavailableError from exc
+
+        if removed_membership is None:
+            raise FarmMembershipNotFoundError
+
+        return removed_membership
 
     def list_current_members_by_farm(
         self,
@@ -104,6 +155,7 @@ class FarmMembershipService:
         ) or None
 
         return MembershipResponse(
+            membership_id=UUID(str(row["id"])),
             email=profile.get("email"),
             member_name=member_name,
             role_id=role_id,
