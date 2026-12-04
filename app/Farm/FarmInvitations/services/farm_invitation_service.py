@@ -2,7 +2,6 @@ import hashlib
 import os
 import secrets
 from datetime import datetime, timezone
-from html import escape
 from uuid import UUID
 
 from cryptography.fernet import Fernet, InvalidToken
@@ -22,6 +21,9 @@ from app.Farm.FarmInvitations.dto.farm_invitation_schema import (
     FarmInvitationListResponse,
     FarmInvitationResponse,
     FarmInvitationTokenResponse,
+)
+from app.Farm.FarmInvitations.utils.farm_invitation_email import (
+    build_farm_invitation_email,
 )
 from app.Farm.FarmManagement.constants import FARM_ROLE_NAMES
 
@@ -119,26 +121,13 @@ class FarmInvitationService:
             {**row, "invitation_token": token}
         )
         if email_service and invitation.email:
-            frontend_url = escape(email_service.frontend_url, quote=True)
-            farm_id_text = escape(str(farm_id))
-            token_text = escape(token)
-            role_id_text = str(invitation.role_id)
-            html = (
-                "<p>A farm owner has invited you to join a farm.</p>"
-                f"<p>Farm ID: <strong>{farm_id_text}</strong></p>"
-                f"<p>Assigned role ID: <strong>{role_id_text}</strong></p>"
-                f'<p><a href="{frontend_url}">Open LiMa</a>, then sign in or '
-                "create an account to accept the invitation.</p>"
-                f"<p>Your invitation token: <strong>{token_text}</strong></p>"
+            html, text = build_farm_invitation_email(
+                email_service.frontend_url,
+                farm_id,
+                invitation.role_id,
+                token,
             )
-            text = (
-                "A farm owner has invited you to join a farm.\n"
-                f"Farm ID: {farm_id}\n"
-                f"Assigned role ID: {invitation.role_id}\n"
-                f"Open LiMa at {email_service.frontend_url}, then sign in or "
-                "create an account to accept the invitation.\n"
-                f"Your invitation token: {token}"
-            )
+
             try:
                 email_message_id = email_service.send_email(
                     invitation.email,
