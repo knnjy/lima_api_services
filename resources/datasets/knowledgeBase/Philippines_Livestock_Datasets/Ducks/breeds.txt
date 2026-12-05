@@ -1,0 +1,22 @@
+Philippine Duck Breeds Dataset
+==============================
+
+NATIVE / IMPROVED NATIVE
+- Philippine Mallard / Pateros Duck (Itik): Traditional native. Black/gray plumage common. Good layers for balut industry. Smaller body. Non-sitters (do not brood well). Widely raised historically in Pateros and surrounding areas.
+- Itik Pinas (IP) – Improved Philippine Mallard developed by DOST-PCAARRD and BAI-NSPRDC (Tiaong, Quezon):
+  - IP-Itim (Black pure line)
+  - IP-Khaki (Brown pure line)
+  - IP-Kayumanggi (Hybrid of IP-Itim female × IP-Khaki male)
+  - Performance: 200–266+ eggs/year (higher and more consistent than traditional Pateros). Egg weight ~65–75 g (suitable for balut). Age at first lay ~18–23 weeks. Body weight at 5 months ~1.3–1.5 kg. Disease resistant, adapted to local climate, lower mortality. Selective culling recommended yearly.
+
+IMPORTED / SPECIALIZED
+- Khaki Campbell: Excellent egg layer (up to 300 eggs/year under good conditions). Egg weight 70–75 g. Active, adaptable. Often crossed with natives.
+- Pekin (Peking): White, upright posture, primarily meat type. Good growth, relatively docile. Marketable at 2–3 months. Also used for dual purpose.
+- Muscovy (Bibe): Distinct red facial caruncles. Meat type, larger. Less common for commercial egg production.
+
+OTHER NOTES
+- Mallard type dominates egg (balut/salted egg) industry.
+- Muscovy and Pekin more for meat.
+- Crosses common to improve local flocks.
+
+Sources: DOST-PCAARRD, BAI-NSPRDC, local production guides, Philippine National Standard for ducks (PNS/BAFS).

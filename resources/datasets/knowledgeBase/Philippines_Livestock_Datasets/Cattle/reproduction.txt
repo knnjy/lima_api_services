@@ -1,0 +1,29 @@
+Philippine Cattle Reproduction Dataset
+======================================
+
+REPRODUCTIVE PARAMETERS
+- Estrus cycle: Typical 21 days.
+- Gestation: ~280–285 days.
+- Age at first breeding / calving: Higher for natives; improved breeds earlier under good nutrition.
+- Calving interval: Target 12–14 months with good management; longer in traditional systems.
+
+BREEDING SYSTEMS
+- Natural service common in backyard.
+- Artificial Insemination (AI) promoted; conception rates often 70–80% under good programs (vs ~50–60% natural in some reports).
+- Estrus synchronization (ES), Fixed-Time AI (FTAI), Multiple Ovulation and Embryo Transfer (MOET) available through research centers (e.g., PCC-related technologies).
+- Controlled / seasonal breeding recommended in some DA programs (e.g., April–June breeding for Dec–Feb calving).
+
+MANAGEMENT PRACTICES
+- Beef calves: Leave with dam until weaning at 8–10 months; creep feed optional.
+- Dairy calves: Colostrum 3–4 days, then separate and rear on milk replacer / starter.
+- Detect estrus carefully (heat detection critical in tropics due to shorter/less obvious signs under heat stress).
+- Provide adequate nutrition before and after calving to support fertility.
+- Cull poor reproductive performers.
+- Use proven sires or AI semen from improved tropical-adapted genetics (Brahman, Sahiwal, etc.).
+
+CHALLENGES IN PHILIPPINE TROPICS
+- Heat stress reduces libido, estrus expression, and can increase embryonic mortality.
+- Nutritional stress in dry season affects cycling.
+- Biotechnologies (ES, AI, ET, cryopreservation) help overcome limitations.
+
+Sources: Philippine Carabao Center (reproduction section), DA cattle breeding guidelines, tropical livestock reproduction literature applied to PH.

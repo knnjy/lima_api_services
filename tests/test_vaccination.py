@@ -1,7 +1,7 @@
 import unittest
 from datetime import date, datetime, timezone
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 from uuid import uuid4
 
 from fastapi import FastAPI
@@ -239,6 +239,39 @@ class VaccinationControllerTests(unittest.TestCase):
             "pending",
             None,
             None,
+            None,
+            None,
+            None,
+            None,
+        )
+
+    def test_incoming_schedules_route_returns_pending_schedules_due_within_three_days(
+        self,
+    ) -> None:
+        self.service.list_schedules.return_value = VaccinationScheduleListResponse(
+            data=[],
+            meta=PageMeta(page=2, page_size=5, total=0, total_pages=0),
+        )
+        today = date(2026, 12, 5)
+
+        with patch(
+            "app.Health.Vaccination.controllers.vaccination_controller.date"
+        ) as mocked_date:
+            mocked_date.today.return_value = today
+            response = self.client.get(
+                f"/me/health/vaccination-schedules/farms/{self.farm_id}"
+                "/incoming?page=2&page_size=5"
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.service.list_schedules.assert_called_once_with(
+            self.farm_id,
+            [str(self.farm_id)],
+            2,
+            5,
+            "pending",
+            today,
+            date(2026, 12, 8),
             None,
             None,
             None,

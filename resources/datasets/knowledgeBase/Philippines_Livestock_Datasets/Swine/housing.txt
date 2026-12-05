@@ -1,0 +1,38 @@
+Philippine Swine Housing Dataset
+===============================
+
+SPACE REQUIREMENTS (Approximate minimums from PAES / local standards)
+- Growing pigs (groups):
+  - Up to 10 kg: ~0.11 m²
+  - 11–20 kg: ~0.20 m²
+  - 21–40 kg: ~0.35 m²
+  - 41–60 kg: ~0.50 m²
+  - 61–80 kg: ~0.70 m²
+  - 81–100 kg: ~0.85 m²
+- Gilts up to mating: ~1.0 m²
+- Adult pigs in groups: ~2.5 m²
+- Farrowing: Adequate for sow + litter with protection for piglets.
+- Backyard rule of thumb: 6–10 m² per native pig comfortable; scale accordingly for commercial.
+
+HOUSING DESIGN PRINCIPLES (Tropical PH)
+- Elevated floors preferred (slatted or solid with good drainage) to keep dry and reduce parasite load.
+- Good ventilation essential (heat stress major issue). Insulated or reflective roofing better than bare GI sheets.
+- Separate areas: Gestation, farrowing, nursery, growing/finishing where possible (all-in-all-out systems ideal).
+- Perimeter fencing, controlled entry points for biosecurity (critical post-ASF).
+- Waste management: Sufficient space for manure handling, wastewater treatment, carcass disposal.
+- Concrete floors easier to clean and disinfect than earth (reduces parasite survival).
+- Provide shade, wallows or cooling systems in hot weather.
+- Protect from direct rain and strong winds.
+
+BACKYARD / LOW-COST OPTIONS
+- Bamboo, wood, nipa/cogon roofing common.
+- Simple pens with fenced exercise/grazing area for natives.
+- Ensure dry resting area and easy cleaning.
+
+GAHP & BIOSCURITY REQUIREMENTS
+- Follow Philippine National Standard PNS/BAFS for Swine GAHP (includes ASF-related provisions).
+- Separate production and non-production areas.
+- Hygiene and maintenance of houses and equipment.
+- Controlled access, disinfection points.
+
+Sources: PAES 401 (agricultural engineering standards), PNS/BAFS Swine GAHP, local construction and management guides.

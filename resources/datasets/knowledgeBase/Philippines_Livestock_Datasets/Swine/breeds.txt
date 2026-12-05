@@ -1,0 +1,21 @@
+Philippine Swine (Pig) Breeds Dataset
+=====================================
+
+COMMERCIAL / IMPROVED BREEDS (Dominant in commercial & many backyard systems)
+- Large White: White, erect ears. Fast growth, good maternal traits. ADG ~650–800 g, FCR ~2.6–2.9 under commercial conditions. Litter size 10–13 born alive. Mature weight high (boars 150–200+ kg range).
+- Landrace: White, large drooping ears, long body. Excellent maternal line (litter size 11–14). Similar growth to Large White. Slightly more susceptible to some respiratory issues; good management needed.
+- Duroc: Reddish-brown. Terminal sire. Excellent meat quality, marbling, growth. Preferred for lechon markets and lean cuts. Good heat tolerance relative to some whites.
+- Hybrid / Three-way crosses: Most common commercial production – typically Landrace × Large White dam × Duroc sire (or similar). ~80% of commercial pigs. Combines maternal performance + growth + carcass quality.
+- Other: Pietrain (lean), Berkshire / Kurobuta-type (premium meat, black), various company genetics (PIC, etc.).
+
+NATIVE PHILIPPINE PIGS
+- Native strains (Bisaya, Cordillera, Ilocos, Visayan, etc.): Mostly black or black-and-white. Smaller body, slower growth (ADG 80–250 g depending on system). Lower litter size (5–8). Excellent hardiness, disease toughness under traditional management, thrive on swill/forage/local feeds. Preferred for certain lechon markets and low-input systems. Higher practical survival in some ASF-affected scattered backyard settings due to management (not proven genetic resistance).
+- Crosses of native × commercial used to combine hardiness with better growth.
+
+BREED CHOICE GUIDANCE (PH context)
+- Wet market / liveweight: Hybrid commercial crosses for speed and final weight.
+- Lechon: Duroc or native/crosses for fat cover and flavor.
+- Low-input / forage-based: Native or native crosses.
+- Small farmers: Often start with commercial weaners or local crosses; purebreds more for breeding farms.
+
+Sources: Local pig farming resources, BAI/DA materials, industry observations post-ASF.

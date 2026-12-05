@@ -1,0 +1,29 @@
+Philippine Swine Reproduction Dataset
+=====================================
+
+REPRODUCTIVE PARAMETERS
+- Estrus cycle: ~21 days.
+- Gestation: ~114 days (3 months, 3 weeks, 3 days).
+- Litter size:
+  - Commercial (Large White, Landrace, hybrids): 10–14 born alive typical under good management.
+  - Native: 5–8.
+- Weaning: Commonly 28–35 days or according to system; earlier weaning with good nursery management.
+- Age at first mating: Gilts ~6–8 months / adequate weight and condition; boars managed for maturity.
+
+BREEDING SYSTEMS
+- Natural service still common in backyard (boar:sow ratio ~1:10–15 or managed carefully).
+- Artificial Insemination (AI) widely used in commercial and progressive farms.
+- Batch farrowing and all-in-all-out systems improve health and efficiency.
+
+MANAGEMENT
+- Heat detection critical.
+- Proper nutrition of gilts/sows and boars for fertility and litter quality.
+- Farrowing supervision to reduce stillbirths and crush losses.
+- Colostrum intake essential for piglets.
+- Record keeping of breeding dates, farrowing, litter performance.
+
+POST-ASF CONTEXT
+- Rebuilding breeding herds is a national priority under recovery programs.
+- Use of improved genetics balanced with biosecurity.
+
+Sources: Standard swine production knowledge applied to PH systems, local GAHP and recovery guidelines.

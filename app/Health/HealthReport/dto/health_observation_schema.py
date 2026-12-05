@@ -42,6 +42,12 @@ class HealthObservationCreate(BaseModel):
         return self
 
 
+class HealthObservationStatusUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    status: HealthObservationStatus
+
+
 class HealthObservationResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

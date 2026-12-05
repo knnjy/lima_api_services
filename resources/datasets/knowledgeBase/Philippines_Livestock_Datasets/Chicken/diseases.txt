@@ -1,0 +1,34 @@
+Philippine Chicken Diseases Dataset
+===================================
+
+COMMON DISEASES & PREVENTION
+
+VIRAL
+- Newcastle Disease (Avian Pest / NCD): Highly contagious. Symptoms: torticollis (twisted neck), greenish diarrhea, high mortality. Prevention: Vaccinate at 7–10 days (La Sota, B1B1, or similar) via eye drop/intranasal/intra-cloacal; revaccinate at 28–30 days. Can wipe out flocks.
+- Fowl Pox: Skin lesions/scabs, cheesy growth in mouth (wet form). Prevention: Wing-web vaccination at ~18 days old.
+- Infectious Bronchitis (IB): Egg drop, soft/misshapen shells, whitish diarrhea. Vaccination (intraocular/intranasal) at 1 day and 12 days.
+- Infectious Bursal Disease (IBD / Gumboro): Affects young birds (<4 months). Ruffled feathers, whitish watery diarrhea. Affects immune system (bursa of Fabricius).
+- Avian Influenza: Notifiable; strict biosecurity required.
+
+BACTERIAL
+- Colibacillosis (E. coli): Septicemia, airsacculitis, peritonitis, etc. Often secondary to stress or other infections.
+- Fowl Cholera (Pasteurellosis): Can cause sudden deaths.
+
+PARASITIC
+- Coccidiosis (Eimeria spp.): Enteritis, reduced growth, drop in production. Common in commercial farms (E. tenella, E. necatrix, E. acervulina, E. mitis reported in PH surveys). Control via hygiene, anticoccidials, vaccination where available.
+- Internal parasites (helminths / roundworms): Common in free-range/native. Regular deworming.
+- External parasites: Mites, lice – monitor and treat.
+
+OTHER
+- Respiratory diseases: Isolate sick birds, medicate water as advised by veterinarian.
+- Aflatoxicosis: From moldy feeds (high risk in tropical storage).
+
+GENERAL HEALTH MANAGEMENT (Philippine context)
+- Vaccination program under veterinarian supervision is essential.
+- Biosecurity: Control visitors, clean equipment, quarantine new stock.
+- Isolate sick birds immediately.
+- Provide balanced nutrition to improve resistance.
+- Good Animal Husbandry Practices (GAHP) per PNS/BAFS 184:2016 for broilers and layers.
+- Regular monitoring for reduced feed/water intake, activity changes, abnormal droppings/feathers.
+
+Sources: Philippine National Standards (GAHP for chicken), local veterinary guides, PCAARRD and BAI materials, published surveillance studies.

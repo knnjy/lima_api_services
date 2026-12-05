@@ -1,0 +1,33 @@
+Philippine Swine Nutrition & Feeding Dataset
+============================================
+
+GENERAL PRINCIPLES
+- Nutrition is the largest cost component (~50–60% of production cost).
+- Feed according to stage: starter, grower, finisher, gestating, lactating.
+- Clean water always available (pigs drink 5–10+ liters/day depending on size and heat; more in Philippine climate).
+- Avoid sudden changes; prevent moldy feeds.
+
+COMMERCIAL FEEDING
+- Use registered commercial feeds where possible (BAI-AFVDBCD registered).
+- Follow manufacturer or genetics company (e.g., PIC) guidelines for lysine:energy ratios and phase feeding.
+- Ad libitum feeding common for growers/finishers under good management.
+
+HOME-MIXED / BACKYARD RATIONS (Cost-saving)
+- Common ingredients: Rice bran (darak), corn, copra meal, soybean meal (when available), local greens (kangkong, ipil-ipil leaves), banana trunks, kitchen leftovers (cooked thoroughly if used).
+- Example approaches:
+  - Weaners: Higher quality commercial starter + soft supplements.
+  - Growers: 70% commercial + 30% forages/alternatives.
+  - Finishers: 50% commercial + 50% alternatives (adjust by condition).
+- Native pigs tolerate higher levels of alternative feeds better than pure commercial lines.
+
+STAGE NOTES
+- Piglets / Weaners: Highly digestible, high protein/energy starter.
+- Gestating sows: Controlled energy to avoid over-fat; adequate fiber and nutrients for fetal development.
+- Lactating sows: High energy and protein to support milk and prevent excessive body condition loss.
+- Boars: Maintenance + condition for fertility.
+
+ASF-RELATED FEEDING CAUTION
+- Never feed untreated swill containing pork products (major ASF transmission route).
+- If using kitchen scraps, boil thoroughly (≥30 minutes) and follow current DA regulations.
+
+Sources: Local feeding guides, PIC nutrition guidelines (PH version), DA/BAI recommendations, backyard production materials.

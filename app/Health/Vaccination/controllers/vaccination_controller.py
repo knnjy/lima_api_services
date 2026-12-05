@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 from uuid import UUID
 
 from fastapi import Depends, HTTPException, Query, status
@@ -134,6 +134,36 @@ class VaccinationController:
                 species_id,
                 animal_id,
                 animal_group_id,
+            )
+        except VaccinationFarmAccessDeniedError as exc:
+            raise self._farm_access_error() from exc
+        except VaccinationUnavailableError as exc:
+            raise self._unavailable_error() from exc
+
+    def list_incoming_schedules(
+        self,
+        farm_id: UUID,
+        page: int = Query(default=1, ge=1),
+        page_size: int = Query(default=10, ge=1, le=50),
+        context: AuthenticatedFarmUser = Depends(get_authenticated_farm_user),
+        vaccination_service: VaccinationService = Depends(
+            get_vaccination_service
+        ),
+    ) -> VaccinationScheduleListResponse:
+        today = date.today()
+        try:
+            return vaccination_service.list_schedules(
+                farm_id,
+                [membership.farm_id for membership in context.memberships],
+                page,
+                page_size,
+                "pending",
+                today,
+                today + timedelta(days=3),
+                None,
+                None,
+                None,
+                None,
             )
         except VaccinationFarmAccessDeniedError as exc:
             raise self._farm_access_error() from exc

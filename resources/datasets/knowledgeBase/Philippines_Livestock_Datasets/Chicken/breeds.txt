@@ -1,0 +1,30 @@
+Philippine Chicken Breeds Dataset
+=================================
+
+NATIVE / HERITAGE BREEDS
+- Darag (Iloilo / Western Visayas): Most widely researched native breed. Red plumage (roosters), gray shanks. Strong brooding instinct. ~50–110 eggs/year. Market weight ~1–1.5 kg. Excellent heat tolerance. Strong maternal behavior (sits 12–15 eggs).
+- Banaba (Batangas): Popular native strain.
+- Bolinao (Pangasinan): Native type.
+- Camarines (Bicol): Yellow-orange plumage with barred pattern. ~62 eggs/year. Egg weight ~40 g.
+- Joloano (Basilan): Native strain.
+- Paraoakan (Palawan): Native strain.
+- Boholano (Bohol): ~62 eggs/year. Male ~0.82 kg, female ~0.75 kg at 16 weeks.
+- ZamPen (Zamboanga Peninsula): Highest native egg production among some strains (~105 eggs/year). Egg weight ~43.6 g. Fertility 81–83%.
+- Caraga Black Native Chicken.
+
+DUAL-PURPOSE BREEDS (Recommended for free-range / backyard)
+- Australorp (Black Australorp): Australian origin. Hardy, dual-purpose. 250–300 brown eggs/year. Good meat. Needs exercise (free-range preferred). Day-old chick ~₱150 (2020 prices).
+- Rhode Island Red (RIR): Most popular free-range dual-purpose in PH. Hardy, adaptable, disease resistant. 250–260 light brown eggs/year. Good meat yield. Day-old chick ₱120–200.
+- Plymouth Rock (Barred Plymouth Rock): Dual-purpose. 200–280 brown eggs/year. Male ~3.4 kg, female ~2.9 kg. Day-old chick ~₱120.
+- Light Sussex: Dual-purpose, 200–260 cream to light brown eggs.
+
+COMMERCIAL / SPECIALIZED
+- Layers: ISA Brown, Hy-Line Brown, Lohmann Brown, Dominant, Dekalb Brown, Shaver Brown, Bovans Brown – up to 300–320 eggs/year. First lay 18–20 weeks. No brooding instinct (need incubator).
+- Broilers / Meat: SASSO, Hubbard-Grimaud hybrids, Cornish crosses.
+- Gamefowl: Various bloodlines for sabong (cockfighting), popular in PH but specialized.
+
+PRODUCTION NOTES (Philippine conditions)
+- Native chickens: Live weight 1–2 kg. Laying age 5–6 months. 60–100 eggs/year typically. Egg weight 40–45 g. Cream-colored, ovoid.
+- Fertility of selected natives (Darag, ZamPen): 81–83%. Hatchability 70–77%.
+- Free-range dual-purpose preferred for backyard due to heat tolerance and hardiness.
+- Sources: PCAARRD, BAI-NSPRDC, Philippine National Standards (PNS), local agricultural offices.

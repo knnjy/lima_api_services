@@ -46,7 +46,7 @@ class FarmInvitationRepository:
         except (APIError, httpx.HTTPError) as exc:
             logger.exception("Farm invitation recipient list failed")
             raise FarmInvitationDataAccessError from exc
-        return self._include_inviter_emails(response.data)
+        return response.data
 
     def get_farm_name(self, farm_id: str) -> str | None:
         try:
@@ -174,74 +174,4 @@ class FarmInvitationRepository:
             raise FarmInvitationDataAccessError from exc
         return bool(response.data)
 
-    def _include_inviter_emails(
-        self,
-        invitations: list[dict[str, object]],
-    ) -> list[dict[str, object]]:
-        membership_ids = sorted(
-            {
-                str(invitation["invited_by"])
-                for invitation in invitations
-                if invitation.get("invited_by") is not None
-            }
-        )
-        if not membership_ids:
-            return [
-                {**invitation, "invited_by_email": None}
-                for invitation in invitations
-            ]
-
-        try:
-            memberships = (
-                self._client.table("farm_membership")
-                .select("id,user_id")
-                .in_("id", membership_ids)
-                .execute()
-                .data
-            )
-            user_ids = sorted(
-                {
-                    str(membership["user_id"])
-                    for membership in memberships
-                    if membership.get("user_id") is not None
-                }
-            )
-            profiles = (
-                self._client.table("profile")
-                .select("user_id,email")
-                .in_("user_id", user_ids)
-                .execute()
-                .data
-                if user_ids
-                else []
-            )
-        except (APIError, httpx.HTTPError) as exc:
-            logger.exception("Farm invitation sender lookup failed")
-            raise FarmInvitationDataAccessError from exc
-
-        user_ids_by_membership = {
-            str(membership["id"]): str(membership["user_id"])
-            for membership in memberships
-            if membership.get("id") is not None
-            and membership.get("user_id") is not None
-        }
-        emails_by_user = {
-            str(profile["user_id"]): profile.get("email")
-            for profile in profiles
-            if profile.get("user_id") is not None
-        }
-        enriched_invitations = []
-        for invitation in invitations:
-            user_id = user_ids_by_membership.get(
-                str(invitation.get("invited_by"))
-            )
-            enriched_invitations.append(
-                {
-                    **invitation,
-                    "invited_by_email": (
-                        emails_by_user.get(user_id) if user_id else None
-                    ),
-                }
-            )
-        return enriched_invitations
 

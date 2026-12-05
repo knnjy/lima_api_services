@@ -32,3 +32,9 @@ router.add_api_route(
     methods=["GET"],
     response_model=HealthObservationDetailResponse,
 )
+router.add_api_route(
+    "/farms/{farm_id}/{observation_id}/status",
+    health_observation_controller.update_status,
+    methods=["PATCH"],
+    response_model=HealthObservationResponse,
+)

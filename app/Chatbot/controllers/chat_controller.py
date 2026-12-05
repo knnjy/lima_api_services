@@ -14,6 +14,7 @@ from app.Chatbot.services.chat_service import (
     ChatService,
 )
 from app.Chatbot.utils.chat_dependencies import get_chat_service
+from app.Chatbot.utils.knowledge_base import KnowledgeBaseUnavailableError
 
 
 class ChatController:
@@ -27,6 +28,11 @@ class ChatController:
     ) -> ChatPromptResponse:
         try:
             response = chat_service.send_prompt(request.prompt)
+        except KnowledgeBaseUnavailableError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Livestock knowledge base is unavailable",
+            ) from exc
         except ChatConfigurationError as exc:
             raise HTTPException(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
