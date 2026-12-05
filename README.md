@@ -215,3 +215,9 @@ those operations.
 `GET /farms` returns the first 20 accessible farms in a `data` array, with each
 farm's location and the signed-in user's membership role nested in the item.
 The `meta` object includes `page`, `page_size`, `total`, and `total_pages`.
+
+`DELETE /farms/{farm_id}` soft-deletes the farm: it sets `is_deleted` and
+deactivates the farm without removing its records. Active memberships are marked
+removed and pending invitations are cancelled. Apply
+[`resources/database/migration/10_SOFT_DELETE_FARM.sql`](./resources/database/migration/10_SOFT_DELETE_FARM.sql)
+before using this endpoint.

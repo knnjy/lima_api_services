@@ -180,6 +180,19 @@ class FarmServiceTests(unittest.TestCase):
 
 
 class FarmRepositoryTests(unittest.TestCase):
+    def test_list_by_ids_excludes_soft_deleted_farms(self) -> None:
+        client = Mock()
+        farm_ids = [str(uuid4())]
+        query = (
+            client.table.return_value.select.return_value.in_.return_value
+        )
+        query.eq.return_value.order.return_value.execute.return_value.data = []
+
+        result = FarmRepository(client).list_by_ids(farm_ids)
+
+        self.assertEqual(result, [])
+        query.eq.assert_called_once_with("is_deleted", False)
+
     def test_delete_maps_rpc_auth_error(self) -> None:
         client = Mock()
         client.rpc.return_value.execute.side_effect = APIError(
