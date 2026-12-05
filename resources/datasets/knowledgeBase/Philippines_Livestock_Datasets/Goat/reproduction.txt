@@ -1,0 +1,30 @@
+Philippine Goat Reproduction Dataset
+====================================
+
+REPRODUCTIVE PARAMETERS
+- Seasonal tendency: More cycling in cooler months / shorter day length (roughly September–February in PH).
+- Estrus duration: Behavioral estrus ~27–34 hours total in some local observations.
+- Gestation: ~150 days (5 months).
+- Kidding interval: ~210 days reported in smallholder surveys; target shorter with good management.
+- Litter size: Average ~2 kids (range common 1–3).
+- Age at first breeding: Manage carefully; related to conception success.
+
+BREEDING MANAGEMENT
+- Natural mating dominant.
+- Buck:doe ratio ~1:20–25 recommended.
+- Rotate bucks of different bloodlines to avoid inbreeding.
+- Buck effect (introduction of buck) can stimulate estrus in anestrous does.
+- Estrus synchronization and AI technologies available but less widespread in smallholder systems.
+- Flushing (improved nutrition before breeding) improves ovulation and conception.
+
+KIDDING & KID MANAGEMENT
+- Colostrum critical within first hour.
+- Elevated, dry, clean kidding area reduces pneumonia and mortality.
+- High kid mortality (first months) common causes: missed colostrum, wet/cold floors, ammonia, coccidiosis, enterotoxemia.
+- Deworm does post-kidding (at birth and ~Day 14–21).
+
+PERFORMANCE IN SMALLHOLDER SYSTEMS
+- Conception rates often moderate (~68% in some surveys) due to uncontrolled breeding and nutrition gaps.
+- Improved genetics + nutrition + health can substantially raise productivity.
+
+Sources: Local research on smallholder goat systems, breeding guides, extension materials.

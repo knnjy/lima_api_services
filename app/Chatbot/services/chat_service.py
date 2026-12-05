@@ -22,14 +22,14 @@ class ChatService:
     def send_prompt(self, prompt: str) -> str:
         provider = os.getenv("CHAT_PROVIDER", "ollama").strip().lower()
         if provider == "ollama":
-            return self._send_to_ollama(prompt)
+            return self._send_to_ollama(prompt, SYSTEM_PROMPT)
         if provider == "openai":
-            return self._send_to_openai(prompt)
+            return self._send_to_openai(prompt, SYSTEM_PROMPT)
         raise ChatConfigurationError(
             "CHAT_PROVIDER must be either 'ollama' or 'openai'"
         )
 
-    def _send_to_ollama(self, prompt: str) -> str:
+    def _send_to_ollama(self, prompt: str, system_prompt: str) -> str:
         base_url = os.getenv(
             "OLLAMA_BASE_URL",
             "http://localhost:11434",
@@ -45,7 +45,7 @@ class ChatService:
             {
                 "model": model,
                 "messages": [
-                    {"role": "system", "content": SYSTEM_PROMPT},
+                    {"role": "system", "content": system_prompt},
                     {"role": "user", "content": prompt},
                 ],
                 "stream": False,
@@ -61,7 +61,7 @@ class ChatService:
 
         return self._validate_content(content)
 
-    def _send_to_openai(self, prompt: str) -> str:
+    def _send_to_openai(self, prompt: str, system_prompt: str) -> str:
         api_key = os.getenv("OPENAI_API_KEY", "").strip()
         model = os.getenv("OPENAI_MODEL", "gpt-4o-mini").strip()
         if not api_key:
@@ -78,7 +78,7 @@ class ChatService:
             {
                 "model": model,
                 "messages": [
-                    {"role": "system", "content": SYSTEM_PROMPT},
+                    {"role": "system", "content": system_prompt},
                     {"role": "user", "content": prompt},
                 ],
             },

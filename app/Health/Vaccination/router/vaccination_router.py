@@ -29,6 +29,12 @@ router.add_api_route(
     response_model=VaccinationScheduleListResponse,
 )
 router.add_api_route(
+    "/vaccination-schedules/farms/{farm_id}/incoming",
+    vaccination_controller.list_incoming_schedules,
+    methods=["GET"],
+    response_model=VaccinationScheduleListResponse,
+)
+router.add_api_route(
     "/vaccination-schedules/farms/{farm_id}/{schedule_id}",
     vaccination_controller.get_schedule,
     methods=["GET"],

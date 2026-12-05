@@ -1,0 +1,33 @@
+Philippine Cattle Feeding & Nutrition Dataset
+============================================
+
+FEED REQUIREMENTS (General)
+- Roughage: ~3% of body weight (dry matter) or ~14% fresh weight daily.
+- Yearling: ~3% body weight; mature: ~2–2.5% body weight.
+- Example: 250 kg animal needs ~20–30 kg fresh grass/day.
+- Concentrate supplementation: 1–2 kg/day during fattening; adjust by stage and production.
+
+LOCAL FEED RESOURCES
+- Grasses: Napier, other improved pastures.
+- Crop residues: Rice straw, corn stover.
+- By-products: Rice bran, corn bran, copra meal, molasses.
+- Legumes / tree fodder: Ipil-ipil, madre de agua, indigofera, kakawate (use carefully – anti-nutritional factors).
+- Silage: Corn silage, rice-straw based (enhanced rice-straw technologies available).
+- Urea-Molasses-Mineral Blocks (UMMB / BlockMate-type supplements) widely promoted for ruminants.
+- Fermented Total Mixed Ration (FTMR) can improve ADG by 15–20% and lower costs.
+
+STAGE-SPECIFIC
+- Calves: Colostrum within 3 hours of birth. Dairy calves: colostrum 3–4 days then milk substitutes / calf starter. Creep feeding optional for beef.
+- Growing / Fattening: High-energy diet (rice bran, corn silage, molasses, copra meal) + protein from legumes.
+- Breeding / Lactating: Balanced energy-protein + minerals (Ca, P, salt) and vitamins. Flushing before breeding can improve conception.
+
+MINERALS & SUPPLEMENTS
+- Free-choice mineral licks / salt.
+- Address common deficiencies (Se, etc.) under local conditions.
+
+MANAGEMENT
+- Provide clean water at all times.
+- Grazing + cut-and-carry common in smallholder systems.
+- Avoid sudden diet changes to prevent bloat or digestive upset.
+
+Sources: Local cattle production guides, DA/BAI materials, Philippine Carabao Center innovations, extension publications.

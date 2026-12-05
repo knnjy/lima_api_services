@@ -23,7 +23,7 @@ from app.Farm.FarmManagement.dto.farm_schema import (
 )
 from app.LivestockRegistry.errors import FarmNotFoundError
 
-FARM_LIST_PAGE_SIZE = 10
+FARM_LIST_PAGE_SIZE = 20
 
 
 class FarmUnavailableError(Exception):

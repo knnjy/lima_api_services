@@ -1,0 +1,28 @@
+Philippine Goat Feeding & Nutrition Dataset
+===========================================
+
+NUTRIENT PRIORITIES
+- Protein: Critical for growth, milk, immunity. Best local sources: Indigofera (22–30% CP), Ipil-ipil (20–25%), Madre de Agua / Kakawate (18–22%).
+- Energy & Fiber: Napier grass and other forages as base. Adequate fiber prevents acidosis and supports rumen health.
+- Minerals: Ca, P, salt, Se, Zn, etc. Free-choice mineral blocks (UMMB-type) highly recommended. Selenium deficiency can cause White Muscle Disease in kids.
+
+FEEDING SYSTEMS
+- Cut-and-carry + limited grazing common.
+- Partial confinement prevalent among smallholders.
+- Avoid grazing wet morning grass (high parasite larval load) – graze after dew dries (after ~10 AM).
+- Rotational grazing: Short occupancy (max ~3–3.5 days), long rest periods.
+
+STAGE FEEDING EXAMPLES
+- Dry doe (maintenance): 2–3 kg Napier + 0.5 kg legume + small concentrate + mineral block.
+- Flushing (3–4 weeks pre-breeding): Increase concentrate.
+- Pregnant / Lactating: Higher energy and protein; support milk and kid growth.
+- Growing / Fattening kids: High-quality forage (Indigofera + Napier) + 150–400 g concentrate depending on target ADG.
+- Kids: Ensure colostrum within 30–60 minutes of birth.
+
+PRACTICAL TIPS
+- Wilt young legumes before feeding to reduce bloat risk.
+- Provide clean water always.
+- Strategic supplementation with commercial goat pellets or home-mixed concentrates when economics allow.
+- Monitor body condition score; avoid extremes.
+
+Sources: Local goat feeding guides, extension recommendations emphasizing Indigofera and Napier systems.

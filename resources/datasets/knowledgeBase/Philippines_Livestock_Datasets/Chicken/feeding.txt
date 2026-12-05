@@ -1,0 +1,34 @@
+Philippine Chicken Feeding & Nutrition Dataset
+==============================================
+
+GENERAL PRINCIPLES
+- Provide balanced nutrients for growth, maintenance, health, and production.
+- Diets must meet breed/strain requirements.
+- Access to feed at least once every 24 hours for growing/adult birds.
+- Clean, fresh water available at all times.
+- Local feedstuffs commonly used to reduce cost: rice bran, rice hull, corn, copra meal, corn bran, kitchen leftovers (rice, bread, desiccated coconut).
+
+NATIVE / FREE-RANGE FEEDING
+- Home-mixed ration example: 50% rice bran + 20% corn + 30% copra meal.
+- Alternative: 75% home-mix + 25% commercial feed.
+- Supplemental green feeds: kangkong, banana stems, madre de cacao (kakawate) leaf meal.
+- Free-range birds forage insects, greens, and grains; supplement to meet full requirements.
+- Chicks: Train to feed on available surroundings; provide starter feeds initially.
+
+COMMERCIAL / STAGE FEEDING (Typical)
+- Starter (chicks): Higher protein (~20–22%).
+- Grower: Moderate protein (~16–18%).
+- Layer / Finisher: Formulated for production stage (layer mash/pellets ~16–18% protein).
+- Breeder feeds preferred for breeding stock to support reproductive performance.
+
+PROTEIN SOURCES (Local context)
+- Soybean meal is the benchmark.
+- Local alternatives: Copra meal, fish meal (limited), leaf meals (madre de cacao, etc.), with awareness of anti-nutritional factors and limits.
+
+MANAGEMENT TIPS FOR PHILIPPINE CLIMATE
+- Feed during cooler hours if possible.
+- Ensure adequate energy for heat stress conditions.
+- Provide grit for free-range birds if needed for digestion.
+- Avoid moldy feeds (aflatoxin risk high in tropical storage).
+
+Sources: Philippine National Standards (PNS/BAFS for poultry), local extension guides, PCAARRD native chicken production materials.

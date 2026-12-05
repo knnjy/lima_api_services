@@ -34,7 +34,7 @@ def build_farm_invitation_email(
         f'<p style="margin: 5px 0;">Farm ID: '
         f'<strong>{farm_id_text}</strong></p>'
 
-        f'<p style="margin: 5px 0;">Assigned Role ID: '
+        f'<p style="margin: 5px 0;">Assigned role ID: '
         f'<strong>{role_id_text}</strong></p>'
 
         f'<p style="margin: 5px 0;">Invitation Token:</p>'
@@ -74,7 +74,7 @@ def build_farm_invitation_email(
 
         "INVITATION DETAILS\n"
         f"Farm ID: {farm_id}\n"
-        f"Assigned Role ID: {role_id}\n"
+        f"Assigned role ID: {role_id}\n"
         f"Invitation Token: {token}\n\n"
 
         "To accept this invitation, visit the link below "

@@ -1,0 +1,35 @@
+Philippine Cattle Diseases Dataset
+==================================
+
+BACTERIAL
+- Hemorrhagic Septicemia (HS / Pasteurellosis): Common, serious in combination with stress/viruses. Fever, respiratory signs, high mortality possible. Prevention: Vaccination, quarantine, early antibiotics. Major notifiable concern.
+- Leptospirosis: Several serotypes. Affects all ages.
+- Brucellosis (Contagious Abortion): More common in dairy; causes abortion. Testing and elimination of reactors important.
+- Anthrax, Bovine Tuberculosis: Zoonotic; control via testing and hygiene.
+- Foot Rot and other bacterial infections.
+
+VIRAL
+- Foot-and-Mouth Disease (FMD): Serotypes A, O, C historically present. Blisters on mouth, feet, teats; salivation, lameness. Vaccination + biosecurity.
+- Bovine Viral Diarrhoea (BVD), Infectious Bovine Rhinotracheitis (IBR), etc.
+- Rabies: Occasional in cattle via dog bites.
+
+PARASITIC / PROTOZOAL
+- Babesiosis (Piroplasmosis) / Anaplasmosis: Tick-borne (Boophilus microplus common). Severe in exotic breeds. High fever, anemia, bloody urine (babesia), jaundice. Control: Tick control + specific drugs (imidocarb, etc.).
+- Internal parasites (worms): Regular strategic deworming.
+- External: Ticks, flies – major issue in tropics.
+
+OTHER / METABOLIC
+- Bloat, hardware disease, mastitis (dairy), nutritional deficiencies.
+
+NOTIFIABLE / IMPORTANT LIST (examples relevant to PH)
+- Hemorrhagic septicemia, FMD, Brucellosis, Tuberculosis, Anthrax, Babesiosis, Anaplasmosis, etc.
+
+PREVENTION & CONTROL
+- Vaccination programs (HS, FMD) coordinated with DA/LGU.
+- Tick control essential.
+- Biosecurity, quarantine of new animals.
+- Good nutrition and housing reduce stress-related outbreaks.
+- Regular veterinary monitoring; maintain health records.
+- Follow Good Animal Husbandry Practices (GAHP) for beef cattle and buffalo.
+
+Sources: DA/BAI disease lists, local veterinary training materials, WOAH-referenced diseases, Philippine extension guides.

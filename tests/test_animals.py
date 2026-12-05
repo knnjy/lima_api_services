@@ -196,8 +196,8 @@ class AnimalRepositoryTests(unittest.TestCase):
         self.assertEqual(
             query.eq.call_args_list,
             [
-                unittest.mock.call("species_id", 2),
-                unittest.mock.call("species_id", 2),
+                unittest.mock.call("species_id", 1),
+                unittest.mock.call("species_id", 1),
             ],
         )
         self.assertEqual(query.is_.call_count, 2)

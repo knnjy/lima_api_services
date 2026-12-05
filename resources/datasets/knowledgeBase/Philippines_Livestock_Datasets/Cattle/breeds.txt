@@ -1,0 +1,27 @@
+Philippine Cattle Breeds Dataset
+================================
+
+NATIVE / LOCAL
+- Philippine Native Cattle (various local strains, e.g., Visayan / Panay / Siquijor / Iloilo cattle): Small stature, heat and parasite tolerant, adapted to tropical island conditions. Used for meat, draft, and limited dairy. Often admixtures of Bos taurus, Bos indicus, and some Bos javanicus influence. Promoted for dual-purpose under government programs. Lower growth rate but high hardiness.
+- Batangas cattle: Not a pure breed; refers to cattle fattened via “supak” method in Batangas (often sourced from Mindoro, Masbate, etc.). Known for good beef quality.
+
+IMPROVED / TROPICAL BREEDS (Recommended for PH)
+- American Brahman: Silver-gray (some reddish). Excellent heat and insect tolerance, hardiness, foraging ability, maternal ease, longevity. Primary base for crossbreeding programs.
+- Sahiwal: Zebu dairy/dual-purpose. Good milkers among zebus, heat and tick resistant, hardiness.
+- Ongole / Nellore: White (bulls may have dark gray head/neck/hump). Tropical adapted.
+- Indu-Brazil: Light to silver gray or reddish. Tropical breed.
+- Red Sindhi, Tharparkar: Tropical dual-purpose (meat + milk), better adapted than pure temperate breeds but lower milk yield.
+
+TEMPERATE / DAIRY (Used with management or crossbreeding)
+- Holstein-Friesian: High milk (avg ~22 kg/day, 3.6% butterfat under good conditions). Needs careful management in tropics.
+- Jersey: ~13 kg/day, higher butterfat (~5.2%).
+- Brown Swiss: ~17 kg/day, ~4% butterfat.
+- Simmental: Used in crossbreeding for growth, fertility, milking ability, and beef traits.
+
+CROSSBREEDING STRATEGY (DA guidelines)
+- Common program: Brahman × Simmental, Brahman × Sahiwal, etc., to combine tropical adaptation with productivity.
+- Aim: Improve growth rate, milk, and beef quality while retaining heat tolerance.
+
+Notes: Over 90% of Philippine cattle inventory (~2.5 million head range) raised by smallholders. Native and crosses dominate backyard systems.
+
+Sources: DA Administrative Orders on cattle breeding, Philippine Carabao Center materials, local production guides, genomic studies on Visayan native cattle.

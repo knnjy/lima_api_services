@@ -84,7 +84,7 @@ class FarmInvitationServiceTests(unittest.TestCase):
             "<token&>",
         )
 
-        self.assertIn("Assigned Role ID:", html)
+        self.assertIn("assigned role id:", html.lower())
         self.assertIn("&lt;farm&gt;", html)
         self.assertIn("&lt;token&amp;&gt;", html)
         self.assertIn("a=1&amp;b=2", html)
@@ -413,50 +413,26 @@ class FarmInvitationRepositoryTests(unittest.TestCase):
             {"p_farm_id": "farm-123"},
         )
 
-    def test_list_by_email_resolves_sender_email_from_user_table(self) -> None:
+    def test_list_by_email_does_not_query_profile_for_sender_email(self) -> None:
         client = Mock()
         farm_id = uuid4()
         membership_id = uuid4()
-        user_id = uuid4()
         invitation = invitation_row(farm_id, membership_id)
         invitation_table = Mock()
-        membership_table = Mock()
-        user_table = Mock()
-        client.table.side_effect = {
-            "farm_invitation": invitation_table,
-            "farm_membership": membership_table,
-            "user": user_table,
-        }.get
+        client.table.return_value = invitation_table
         (
             invitation_table.select.return_value.eq.return_value.order
             .return_value.execute.return_value
         ) = SimpleNamespace(data=[invitation])
-        membership_table.select.return_value.in_.return_value.execute.return_value = (
-            SimpleNamespace(
-                data=[{"id": str(membership_id), "user_id": str(user_id)}]
-            )
-        )
-        user_table.select.return_value.in_.return_value.execute.return_value = (
-            SimpleNamespace(
-                data=[{"user_id": str(user_id), "email": "owner@example.com"}]
-            )
-        )
         repository = FarmInvitationRepository(client)
 
         result = repository.list_by_email("member@example.com")
 
-        self.assertEqual(result[0]["invited_by_email"], "owner@example.com")
+        self.assertEqual(result, [invitation])
+        client.table.assert_called_once_with("farm_invitation")
         invitation_table.select.return_value.eq.assert_called_once_with(
             "email",
             "member@example.com",
-        )
-        membership_table.select.return_value.in_.assert_called_once_with(
-            "id",
-            [str(membership_id)],
-        )
-        user_table.select.return_value.in_.assert_called_once_with(
-            "user_id",
-            [str(user_id)],
         )
 
     def test_create_maps_pending_phone_unique_violation(self) -> None:
@@ -528,7 +504,7 @@ class FarmInvitationControllerTests(unittest.TestCase):
         self.membership_id = uuid4()
         self.context = AuthenticatedFarmUser(
             AuthenticatedUser(
-                SimpleNamespace(id=uuid4(), email=None),
+                SimpleNamespace(id=uuid4(), email=None, phone=None),
                 "access-token",
             ),
             [

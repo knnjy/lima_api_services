@@ -1,0 +1,23 @@
+Philippine Goat Breeds Dataset
+==============================
+
+NATIVE
+- Philippine Native Goat: Small (buck 20–30 kg, doe 15–25 kg). Excellent heat and disease tolerance, low maintenance, adapted to local forages and conditions. Low milk and slower growth. Used as base for upgrading programs. Affordable (₱3,000–8,000 range historically). Dominant in smallholder inventories (~60% in some surveys).
+
+IMPROVED / EXOTIC (Widely used for upgrading)
+- Boer: Meat specialist. Buck 80–110+ kg, doe 60–80+ kg. Fast growth (ADG 150–300 g under good management). White body with red/brown head common; other color variants exist. Terminal sire in crossbreeding. Higher purchase cost.
+- Anglo-Nubian: Dual-purpose (meat + milk). Distinctive long pendulous ears, Roman nose. Buck 65–90 kg, doe 55–75 kg. Milk 1–2.5 L/day under PH conditions. Very popular for upgrading native goats. Heat tolerant. Beginner-friendly relative to pure dairy breeds.
+- Saanen: High milk (up to ~1.8 L/day), white/off-white, erect ears. More management intensive.
+- Toggenburg: Dairy type, white markings on face/legs/tail, erect ears. ~1.5 L/day.
+
+CROSSBREEDING SYSTEMS (Common in PH)
+- Native × Anglo-Nubian (F1): Good balance of hardiness + size/milk.
+- Three-way crosses (e.g., Native × Anglo-Nubian × Boer): Commercial standard for meat – faster growth, better size than pure native, more resilient than pure Boer under local conditions.
+- Avoid continuous inbreeding; rotate bucks of different bloodlines.
+
+PERFORMANCE NOTES
+- Native: Slow growth (50–80 g/day typical backyard), market weight 15–22 kg in longer periods.
+- Crosses: Significantly faster (100–200 g/day possible), higher market weights in shorter time.
+- Most smallholders raise mixed native/upgraded stock.
+
+Sources: Local goat production and breeding guides, DA/LGU extension materials, recent Philippine goat farming references.

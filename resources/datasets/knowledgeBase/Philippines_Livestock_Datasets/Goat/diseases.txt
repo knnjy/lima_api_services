@@ -1,0 +1,30 @@
+Philippine Goat Diseases Dataset
+================================
+
+PARASITIC (Major economic impact)
+- Internal parasites / GI worms, especially Haemonchus contortus (Barber’s pole worm): Blood-sucking, causes severe anemia, bottle jaw, death. Primary killer in many PH goat systems. Prevention: Avoid morning wet grazing, rotational grazing, elevated slatted housing, strategic deworming (based on FEC if possible), post-kidding treatments.
+- Coccidiosis: Especially in young kids; diarrhea, poor growth.
+- External parasites: Mange, lice, ticks.
+
+BACTERIAL / OTHER INFECTIOUS
+- Pneumonia / Respiratory disease: Common, especially with poor housing (ammonia, dampness, overcrowding).
+- Enterotoxemia (Overeating disease / pulpy kidney): Clostridial; vaccination in endemic areas.
+- Caseous Lymphadenitis (CLA): Abscesses.
+- Foot Rot.
+- Brucellosis (possible reproductive impact).
+- Orf (Contagious Ecthyma): Viral skin lesions around mouth.
+
+METABOLIC / MANAGEMENT
+- Bloat (Ruminal Tympany): From rapid intake of young wet legumes. Prevent by wilting forages.
+- White Muscle Disease: Selenium/Vitamin E deficiency – kids unable to stand, high mortality.
+- Diarrhea (various causes including nutritional, infectious).
+
+PREVENTION PRIORITIES
+- Housing: Elevated, well-ventilated, dry floors, good drainage.
+- Parasite control program year-round with seasonal intensification.
+- Vaccination (HS where relevant, enterotoxemia, etc.) coordinated with LGU/vet.
+- Nutrition to support immunity.
+- Biosecurity and hygiene.
+- Record keeping and early isolation of sick animals.
+
+Sources: Local goat disease guides, smallholder production studies, extension recommendations.

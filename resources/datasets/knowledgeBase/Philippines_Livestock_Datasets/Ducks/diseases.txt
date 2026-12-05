@@ -1,0 +1,26 @@
+Philippine Duck Diseases Dataset
+================================
+
+VIRAL
+- Duck Plague (Duck Virus Enteritis – DVE): Herpesvirus. Sudden high mortality, bloody diarrhea, droopiness, nasal discharge. Confirmed cases in PH (e.g., Pampanga, Bulacan). Prevention: Vaccination + strict biosecurity; avoid contact with wild waterfowl.
+- Duck Hepatitis: Affects ducklings under ~3 weeks. Sudden death, backward arching of head/neck. Prevention: Vaccinate breeders for maternal antibodies; brooder hygiene.
+
+BACTERIAL
+- Fowl Cholera / Duck Cholera (Pasteurella multocida): Sudden death, swollen wattles, greenish diarrhea, breathing difficulty. Vaccination and hygiene important. Antibiotic treatment under veterinary supervision.
+- Salmonellosis and other bacterial infections.
+
+OTHER
+- Aflatoxicosis: From contaminated (moldy) feed – common risk in tropical storage. Affects growth, immunity, reproduction.
+- Parasitic infections: Internal and external parasites possible; less emphasized than in chickens but still managed via hygiene and strategic treatment.
+- General: Ducks are generally hardier than chickens but still susceptible under poor management or high challenge.
+
+PREVENTION PRINCIPLES
+- Vaccination program (where vaccines available for DVE, cholera, hepatitis).
+- Strict biosecurity and sanitation.
+- Clean water supply (critical).
+- Avoid stress and overcrowding.
+- Proper feed storage to prevent mold.
+- Isolate sick birds; consult veterinarian.
+- Follow Good Animal Husbandry Practices for ducks (PNS/BAFS standards).
+
+Sources: Local veterinary and production guides, published reports on duck diseases in PH, PCAARRD materials.

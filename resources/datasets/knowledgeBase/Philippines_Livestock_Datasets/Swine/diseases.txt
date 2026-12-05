@@ -1,0 +1,34 @@
+Philippine Swine Diseases Dataset (including ASF focus)
+=======================================================
+
+AFRICAN SWINE FEVER (ASF) – CRITICAL
+- Cause: African Swine Fever Virus (ASFV). Affects only pigs and wild boar (not humans or other livestock).
+- Impact: Entered PH ~2019; caused massive losses (national herd dropped significantly, e.g., from ~12.7 M to under 9 M in peak impact periods). Still active in many areas (hundreds of barangays reported in surveillance).
+- Clinical signs (acute): High fever (40.5–42°C), anorexia, lethargy, inability to stand, skin hemorrhages, bloody diarrhea, sudden death. Mortality can approach 100%.
+- Transmission: Direct contact, contaminated feed (especially untreated pork-containing swill), vehicles, people, equipment, ticks in some cycles.
+- No cure. Treatment ineffective.
+- Vaccine: AVAC ASF LIVE approved for commercial sale in PH (from Sept 2026) for fatteners only through accredited outlets. Does not cover sows/gilts/boars at time of initial clearance. Government considering subsidies.
+- Prevention (key):
+  - Strict biosecurity (farm perimeter, controlled entry, disinfection, change clothes/boots).
+  - Never feed untreated swill with pork products. Boil kitchen scraps thoroughly if used.
+  - Quarantine new animals.
+  - Report suspected cases immediately to BAI/LGU; do not sell or move sick/exposed pigs.
+  - Zoning and movement controls under DA rules.
+- Recovery programs: Swine Industry Recovery Project (SIRP) and related initiatives support restocking, housing, feeds for eligible raisers.
+
+OTHER IMPORTANT DISEASES
+- Classical Swine Fever (CSF / Hog Cholera): Vaccination essential (often free via LGU campaigns). Brands available locally.
+- PRRS (Porcine Reproductive and Respiratory Syndrome): Reproductive failure and respiratory issues.
+- Mycoplasma (enzootic pneumonia): Common respiratory pathogen; vaccination used.
+- Parvovirus: Causes mummified fetuses; vaccinate gilts.
+- Internal/external parasites: Regular deworming and hygiene.
+- Mange, scours (various causes in young pigs), etc.
+
+GENERAL HEALTH PROGRAM
+- Core vaccinations: At minimum CSF; others based on local risk (Mycoplasma, etc.).
+- Biosecurity is the foundation, especially post-ASF.
+- Good nutrition, housing, and hygiene reduce disease pressure.
+- Maintain records; isolate sick animals; consult veterinarian / municipal agriculture office.
+- Follow PNS/BAFS Swine GAHP which incorporates ASF prevention measures.
+
+Sources: BAI surveillance, DA administrative issuances, local pig health guides, published ASF risk factor studies in PH.

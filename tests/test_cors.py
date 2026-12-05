@@ -1,6 +1,9 @@
+import os
 import unittest
 
 from fastapi.testclient import TestClient
+
+os.environ.setdefault("FRONTEND_URL", "https://frontend.example")
 
 from app.main import app, frontend_origin
 
@@ -16,7 +19,9 @@ class CorsTests(unittest.TestCase):
             headers={
                 "Origin": frontend_origin,
                 "Access-Control-Request-Method": "GET",
-                "Access-Control-Request-Headers": "authorization,content-type",
+                "Access-Control-Request-Headers": (
+                    "authorization,content-type,x-client-info"
+                ),
             },
         )
 
@@ -32,6 +37,10 @@ class CorsTests(unittest.TestCase):
         )
         self.assertIn(
             "content-type",
+            response.headers["access-control-allow-headers"].lower(),
+        )
+        self.assertIn(
+            "x-client-info",
             response.headers["access-control-allow-headers"].lower(),
         )
 

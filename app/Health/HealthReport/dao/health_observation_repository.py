@@ -19,6 +19,10 @@ class HealthObservationConstraintError(Exception):
     pass
 
 
+class HealthObservationStatusUpdatePermissionError(Exception):
+    pass
+
+
 class HealthObservationRepository:
     def __init__(self, client: Client) -> None:
         self._client = client
@@ -65,6 +69,35 @@ class HealthObservationRepository:
                 "Health-observation creation returned an invalid response"
             )
         return response.data["observation"]
+
+    def update_status(
+        self,
+        farm_id: str,
+        observation_id: str,
+        status: str,
+    ) -> dict[str, object] | None:
+        try:
+            response = (
+                self._client.table("health_observation")
+                .update({"status": status})
+                .eq("farm_id", farm_id)
+                .eq("observation_id", observation_id)
+                .is_("deleted_at", "null")
+                .select("*")
+                .execute()
+            )
+        except APIError as exc:
+            if exc.code == "42501":
+                raise HealthObservationStatusUpdatePermissionError from exc
+            if exc.code in {"22023", "22P02", "23514"}:
+                raise HealthObservationConstraintError from exc
+            logger.exception("Health-observation status update failed")
+            raise HealthObservationDataAccessError from exc
+        except httpx.HTTPError as exc:
+            logger.exception("Health-observation status update failed")
+            raise HealthObservationDataAccessError from exc
+
+        return response.data[0] if response.data else None
 
     def list_by_farm(
         self,

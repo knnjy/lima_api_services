@@ -5,12 +5,14 @@ from app.Health.HealthReport.dao.health_observation_repository import (
     HealthObservationDataAccessError,
     HealthObservationPermissionError,
     HealthObservationRepository,
+    HealthObservationStatusUpdatePermissionError,
 )
 from app.Health.HealthReport.dto.health_observation_schema import (
     HealthObservationCreate,
     HealthObservationDetailResponse,
     HealthObservationListResponse,
     HealthObservationResponse,
+    HealthObservationStatusUpdate,
 )
 from app.common.dto.page_meta_dto import PageMeta
 from app.common.dependencies.farm_access import FarmRoleMembership
@@ -33,6 +35,10 @@ class HealthObservationInvalidError(Exception):
 
 
 class HealthObservationNotFoundError(Exception):
+    pass
+
+
+class HealthObservationStatusUpdateDeniedError(Exception):
     pass
 
 
@@ -91,6 +97,32 @@ class HealthObservationService:
         if row is None:
             raise HealthObservationNotFoundError
         return HealthObservationDetailResponse.model_validate(row)
+
+    def update_status(
+        self,
+        farm_id: UUID,
+        observation_id: UUID,
+        update: HealthObservationStatusUpdate,
+        farm_ids: list[str],
+    ) -> HealthObservationResponse:
+        if str(farm_id) not in farm_ids:
+            raise HealthObservationFarmAccessDeniedError
+
+        try:
+            row = self._repository.update_status(
+                str(farm_id),
+                str(observation_id),
+                update.status,
+            )
+        except HealthObservationStatusUpdatePermissionError as exc:
+            raise HealthObservationStatusUpdateDeniedError from exc
+        except HealthObservationConstraintError as exc:
+            raise HealthObservationInvalidError from exc
+        except HealthObservationDataAccessError as exc:
+            raise HealthObservationUnavailableError from exc
+        if row is None:
+            raise HealthObservationNotFoundError
+        return HealthObservationResponse.model_validate(row)
 
     def list_by_farm(
         self,
