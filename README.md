@@ -114,24 +114,30 @@ the endpoint returns `401` and the user must sign in again.
 
 ## Chat API
 
-`POST /chat` accepts a prompt and returns a single response. It requires the
-same bearer token as the other protected API endpoints:
+`POST /chatbot` accepts a prompt and returns a JSON automatic response. The
+older `POST /chat` path remains available for compatibility. Both endpoints
+require the same bearer token as the other protected API endpoints:
 
 ```json
 {"prompt": "Hello"}
 ```
 
 ```json
-{"response": "Hello! How can I help?"}
+{"response": "Hello! How can I help you with your livestock farm?"}
 ```
 
-The default provider is local Ollama. Configure `CHAT_PROVIDER=ollama`,
-`OLLAMA_BASE_URL` (default `http://localhost:11434`), and `OLLAMA_MODEL`
-(default `llama3.2`). To use OpenAI, set `CHAT_PROVIDER=openai`,
-`OPENAI_API_KEY`, and optionally `OPENAI_MODEL` (default `gpt-4o-mini`).
-Keep the OpenAI key in the server environment; it is never sent to clients.
-Prompts must be 1–4000 characters. An unavailable or unconfigured provider
-returns `503`.
+The chatbot does not call an external AI provider. English and Tagalog
+responses are loaded from
+`resources/datasets/chatbotStaticResponses/chatResponse.json`; set
+`CHATBOT_RESPONSES_PATH` to use another JSON file. The JSON file must contain a
+`default` response and may contain `responses` and `responses_tl`, lists of
+English and Tagalog keyword/response entries. Entries may include `questions`
+as example question phrases and `keywords` as additional matching terms.
+Optional `priority` values resolve overlaps between topics; otherwise, the
+longest matching phrase is used. Unmatched prompts receive a language-appropriate
+default response. The bundled responses cover common livestock care and LiMa
+record-keeping topics; they are general information, not veterinary diagnosis
+or treatment advice. Prompts must be 1–4000 characters.
 
 ## Farm Membership API
 

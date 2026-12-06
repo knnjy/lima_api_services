@@ -1,127 +1,147 @@
-import logging
+import json
 import os
+import re
+from pathlib import Path
 from typing import Any
-
-import httpx
-
-from app.Chatbot.utils.chat_constraints import SYSTEM_PROMPT
-
-
-logger = logging.getLogger(__name__)
 
 
 class ChatConfigurationError(Exception):
     pass
 
 
-class ChatProviderUnavailableError(Exception):
-    pass
-
-
 class ChatService:
     def send_prompt(self, prompt: str) -> str:
-        provider = os.getenv("CHAT_PROVIDER", "ollama").strip().lower()
-        if provider == "ollama":
-            return self._send_to_ollama(prompt, SYSTEM_PROMPT)
-        if provider == "openai":
-            return self._send_to_openai(prompt, SYSTEM_PROMPT)
-        raise ChatConfigurationError(
-            "CHAT_PROVIDER must be either 'ollama' or 'openai'"
+        responses = self._load_responses()
+        normalized_prompt = prompt.strip().casefold()
+
+        matched_response = None
+        matched_score = (float("-inf"), 0)
+        for response_key in ("responses", "responses_tl"):
+            configured_responses = responses.get(response_key)
+            if isinstance(configured_responses, dict):
+                for keyword, response in configured_responses.items():
+                    if (
+                        isinstance(keyword, str)
+                        and isinstance(response, str)
+                        and self._matches_keyword(normalized_prompt, keyword)
+                    ):
+                        score = (0, len(keyword.strip()))
+                        if score > matched_score:
+                            matched_response = response
+                            matched_score = score
+                continue
+            if not isinstance(configured_responses, list):
+                continue
+
+            for item in configured_responses:
+                if not isinstance(item, dict):
+                    continue
+                response = item.get("response")
+                if not isinstance(response, str):
+                    continue
+                priority = item.get("priority", 0)
+                if not isinstance(priority, (int, float)):
+                    priority = 0
+                triggers = []
+                for trigger_field in ("keywords", "questions"):
+                    field_values = item.get(trigger_field, [])
+                    if isinstance(field_values, list):
+                        triggers.extend(field_values)
+                for trigger in triggers:
+                    if (
+                        isinstance(trigger, str)
+                        and self._matches_keyword(normalized_prompt, trigger)
+                    ):
+                        score = (priority, len(trigger.strip()))
+                        if score <= matched_score:
+                            continue
+                        matched_response = response
+                        matched_score = score
+
+        if matched_response is not None:
+            return self._validate_content(matched_response)
+        default_key = "default_tl" if self._is_tagalog(normalized_prompt) else "default"
+        return self._validate_content(
+            responses.get(default_key, responses.get("default"))
         )
 
-    def _send_to_ollama(self, prompt: str, system_prompt: str) -> str:
-        base_url = os.getenv(
-            "OLLAMA_BASE_URL",
-            "http://localhost:11434",
-        ).strip().rstrip("/")
-        model = os.getenv("OLLAMA_MODEL", "llama3.2").strip()
-        if not base_url or not model:
-            raise ChatConfigurationError(
-                "OLLAMA_BASE_URL and OLLAMA_MODEL must be configured"
-            )
-
-        payload = self._post_json(
-            f"{base_url}/api/chat",
-            {
-                "model": model,
-                "messages": [
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": prompt},
-                ],
-                "stream": False,
-            },
+    @classmethod
+    def _is_tagalog(cls, prompt: str) -> bool:
+        indicators = (
+            "ako",
+            "alin",
+            "ang",
+            "ano",
+            "ba",
+            "bakit",
+            "dapat",
+            "hindi",
+            "kailan",
+            "kailangan",
+            "ko",
+            "kumusta",
+            "mga",
+            "mo",
+            "opo",
+            "paano",
+            "po",
+            "saan",
+            "siya",
+            "tayo",
+            "tulong",
+            "wala",
         )
-        try:
-            message = payload["message"]
-            content = message["content"]
-        except (KeyError, TypeError) as exc:
-            raise ChatProviderUnavailableError(
-                "Ollama returned an invalid response"
-            ) from exc
-
-        return self._validate_content(content)
-
-    def _send_to_openai(self, prompt: str, system_prompt: str) -> str:
-        api_key = os.getenv("OPENAI_API_KEY", "").strip()
-        model = os.getenv("OPENAI_MODEL", "gpt-4o-mini").strip()
-        if not api_key:
-            raise ChatConfigurationError(
-                "OPENAI_API_KEY is required when CHAT_PROVIDER=openai"
-            )
-        if not model:
-            raise ChatConfigurationError(
-                "OPENAI_MODEL must be configured"
-            )
-
-        payload = self._post_json(
-            "https://api.openai.com/v1/chat/completions",
-            {
-                "model": model,
-                "messages": [
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": prompt},
-                ],
-            },
-            headers={"Authorization": f"Bearer {api_key}"},
-        )
-        try:
-            content = payload["choices"][0]["message"]["content"]
-        except (IndexError, KeyError, TypeError) as exc:
-            raise ChatProviderUnavailableError(
-                "OpenAI returned an invalid response"
-            ) from exc
-
-        return self._validate_content(content)
+        return any(cls._matches_keyword(prompt, word) for word in indicators)
 
     @staticmethod
-    def _post_json(
-        url: str,
-        payload: dict[str, object],
-        headers: dict[str, str] | None = None,
-    ) -> dict[str, Any]:
-        try:
-            with httpx.Client(timeout=120.0) as client:
-                response = client.post(
-                    url,
-                    json=payload,
-                    headers=headers,
-                )
-                response.raise_for_status()
-                result = response.json()
-        except (httpx.HTTPError, httpx.InvalidURL, ValueError) as exc:
-            logger.exception("Chat provider request failed")
-            raise ChatProviderUnavailableError from exc
+    def _matches_keyword(prompt: str, keyword: str) -> bool:
+        normalized_keyword = keyword.strip().casefold()
+        if not normalized_keyword:
+            return False
+        pattern = rf"(?<!\w){re.escape(normalized_keyword)}(?!\w)"
+        return re.search(pattern, prompt) is not None
 
-        if not isinstance(result, dict):
-            raise ChatProviderUnavailableError(
-                "Chat provider returned an invalid response"
+    def _load_responses(self) -> dict[str, Any]:
+        configured_path = os.getenv("CHATBOT_RESPONSES_PATH", "").strip()
+        if configured_path:
+            path = Path(configured_path)
+        else:
+            path = (
+                Path(__file__).resolve().parents[3]
+                / "resources"
+                / "datasets"
+                / "chatbotStaticResponses"
+                / "chatResponse.json"
             )
-        return result
+
+        try:
+            with path.open(encoding="utf-8") as response_file:
+                responses = json.load(response_file)
+        except (OSError, json.JSONDecodeError) as exc:
+            raise ChatConfigurationError(
+                "Automatic chatbot response JSON is unavailable"
+            ) from exc
+
+        if not isinstance(responses, dict):
+            raise ChatConfigurationError(
+                "Automatic chatbot response JSON must contain a JSON object"
+            )
+        if not isinstance(responses.get("default"), str):
+            raise ChatConfigurationError(
+                "Automatic chatbot response JSON must define a default response"
+            )
+        if "default_tl" in responses and not isinstance(
+            responses["default_tl"], str
+        ):
+            raise ChatConfigurationError(
+                "Tagalog chatbot default response must be a string"
+            )
+        return responses
 
     @staticmethod
     def _validate_content(content: object) -> str:
         if not isinstance(content, str) or not content.strip():
-            raise ChatProviderUnavailableError(
-                "Chat provider returned an empty response"
+            raise ChatConfigurationError(
+                "Automatic chatbot response cannot be empty"
             )
         return content.strip()

@@ -1,0 +1,462 @@
+{
+  "default": "I couldn't find a matching automatic response. Try asking about registering animals, feeding, housing, animal health, breeding, or farm records. For an urgent animal health concern, contact a veterinarian.",
+  "default_tl": "Wala akong nahanap na tugmang awtomatikong sagot. Maaari kang magtanong tungkol sa pagpaparehistro ng hayop, pagkain, kulungan, kalusugan, pagpaparami, o mga talaan ng sakahan. Para sa agarang problema sa kalusugan ng hayop, kumonsulta agad sa beterinaryo.",
+  "responses": [
+    {
+      "questions": ["Hello", "Hi there", "Good morning", "Good afternoon", "Good evening"],
+      "keywords": ["hello", "hi", "good morning", "good afternoon", "good evening"],
+      "response": "Hello! How can I help you with your livestock farm?"
+    },
+    {
+      "questions": ["What can you help me with?", "What can this chatbot do?", "What topics can I ask about?"],
+      "keywords": ["help", "what can you do", "features", "topics"],
+      "response": "I can answer common questions about livestock care, feeding, housing, health records, breeding, and farm management. I can also explain how LiMa helps you record animals, health observations, treatments, feed, and vaccinations."
+    },
+    {
+      "questions": ["What does good livestock management involve?", "How do I manage my livestock farm?", "How can I improve livestock management?", "What should I do every day on my livestock farm?"],
+      "keywords": ["livestock management", "manage my farm", "farm management", "daily livestock routine", "livestock management plan", "improve my livestock farm"],
+      "priority": 2,
+      "response": "Good livestock management combines consistent daily care with accurate records. Check each animal's appetite, behavior, water, and condition; provide suitable feed and clean water; keep housing clean, dry, and safe; and record health, breeding, weights, treatments, and vaccinations. Review feed stock and upcoming care tasks regularly, isolate sick or newly arrived animals when practical, and ask a veterinarian or local livestock adviser to tailor plans to your species and location. LiMa can help organize the animal, health, treatment, feed, and vaccination records."
+    },
+    {
+      "questions": ["How do I add an animal to LiMa?", "How can I register a new animal?", "Can I record my livestock in LiMa?"],
+      "keywords": ["add an animal", "register an animal", "new animal", "animal registration", "animal profile"],
+      "response": "Open the animal registration area in LiMa and enter the animal's available details, such as its name or tag, species, sex, and birth date. Keep the details consistent with your farm's identification records."
+    },
+    {
+      "questions": ["What information should I record for each animal?", "What details should an animal record include?", "How do I keep livestock records?"],
+      "keywords": ["animal records", "livestock records", "animal details", "record keeping", "farm records"],
+      "response": "Useful records include an animal identifier, species, sex, birth or acquisition date, parentage when known, weight, breeding events, health observations, treatments, vaccinations, and movement or sale details. Record dates accurately and update entries when something changes."
+    },
+    {
+      "questions": ["How should I identify my animals?", "Do I need an ID for every animal?", "What is an animal tag used for?"],
+      "keywords": ["identify my animals", "animal identification", "ear tag", "animal tag", "unique id"],
+      "response": "Use a unique, durable identifier for each animal or group, such as an ear tag or another locally accepted method. Follow local identification rules and make sure the physical identifier matches the animal's digital record."
+    },
+    {
+      "questions": ["How do I group animals in my farm?", "Can I manage animals by group?", "Why should I separate livestock groups?"],
+      "keywords": ["animal group", "group animals", "livestock group", "separate animals", "herd group"],
+      "response": "Groups can help organize animals by species, age, purpose, or housing area. Keep groups easy to identify and update membership when animals are moved, sold, or separated."
+    },
+    {
+      "questions": ["What are common signs that an animal is sick?", "My animal seems unwell; what should I do?", "When should I call a veterinarian?"],
+      "keywords": ["signs of illness", "signs of sickness", "animal is sick", "sick animal", "not eating", "stopped eating", "trouble breathing", "urgent animal health"],
+      "response": "Changes in appetite, behavior, movement, breathing, manure, body condition, or milk/egg production can signal a problem. Record what you observe and when it started, separate a potentially contagious animal if safe, and contact a veterinarian promptly—especially for severe, sudden, or worsening signs."
+    },
+    {
+      "questions": ["How do I record an animal health problem in LiMa?", "Where can I enter symptoms?", "How do I track an animal's recovery?"],
+      "keywords": ["health observation", "record symptoms", "health problem", "track recovery", "animal health record"],
+      "response": "Create a health observation for the correct animal and record the date, visible signs, and relevant notes. Add follow-up observations and any veterinarian-directed treatment so the animal's history is clear."
+    },
+    {
+      "questions": ["How can I prevent disease on my farm?", "What is livestock biosecurity?", "How do I reduce infection spreading between animals?"],
+      "keywords": ["prevent disease", "biosecurity", "stop disease spreading", "infection prevention", "disease prevention"],
+      "response": "Use practical biosecurity: limit unnecessary visitors, clean and disinfect equipment appropriately, avoid sharing contaminated tools, care for healthy groups before sick groups, and isolate new or ill animals when practical. Ask a veterinarian or local agriculture office for a farm-specific plan."
+    },
+    {
+      "questions": ["Should I isolate a new animal?", "How do I quarantine a sick animal?", "When should livestock be separated?"],
+      "keywords": ["quarantine", "isolate a new animal", "isolate a sick animal", "separate sick animals", "new animals"],
+      "response": "Separating newly arrived or potentially ill animals can reduce disease spread. Use a separate area, equipment, and care routine where possible, and ask a veterinarian about an appropriate observation period and local disease risks."
+    },
+    {
+      "questions": ["When should livestock be vaccinated?", "What vaccines does my animal need?", "How do I track vaccinations in LiMa?"],
+      "keywords": ["vaccination schedule", "vaccinations", "vaccine", "vaccines", "vaccinate", "track vaccinations"],
+      "response": "Vaccination needs depend on species, age, health, location, and disease risk. Ask a veterinarian or local agriculture authority for the right schedule, then record each vaccine, date, and follow-up due date in LiMa."
+    },
+    {
+      "questions": ["Should I deworm my livestock?", "How often should animals be dewormed?", "What dewormer should I use?"],
+      "keywords": ["deworm", "deworming", "worm treatment", "parasite treatment", "dewormer"],
+      "response": "Parasite control depends on the species, local risks, animal condition, and test results. Ask a veterinarian for a targeted plan; do not guess a medicine or dose, and keep treatment and withdrawal-period records when applicable."
+    },
+    {
+      "questions": ["What medicine should I give my sick animal?", "Can I use human medicine for livestock?", "How much medicine should I give?"],
+      "keywords": ["medicine dose", "medication dose", "what medicine", "human medicine", "antibiotic", "drug dosage"],
+      "response": "Do not give human or livestock medicine without veterinary guidance. The correct treatment and dose depend on the animal and condition, and some medicines have food-safety withdrawal periods. Contact a veterinarian and record any prescribed treatment."
+    },
+    {
+      "questions": ["What should I feed my livestock?", "How much feed should I give my animals?", "How do I choose animal feed?"],
+      "keywords": ["feeding", "feed", "nutrition", "diet", "ration", "feed amount", "how much feed"],
+      "response": "Feed needs vary with species, age, size, pregnancy or lactation, activity, and health. Use suitable clean feed, make diet changes gradually, and consult a livestock nutritionist or veterinarian for a balanced ration and amounts."
+    },
+    {
+      "questions": ["How much clean water do animals need?", "Do livestock need water all day?", "What water should I give my animals?"],
+      "keywords": ["clean water", "drinking water", "water needs", "water for livestock", "dehydration", "water"],
+      "response": "Provide continuous access to clean, fresh water and check that containers are working and not contaminated. Water needs rise in hot weather and can vary by species, size, diet, and production stage."
+    },
+    {
+      "questions": ["How should I store animal feed?", "How do I keep feed from spoiling?", "Can I feed moldy feed to livestock?"],
+      "keywords": ["store feed", "feed storage", "spoiled feed", "moldy feed", "feed spoilage"],
+      "response": "Store feed in a clean, dry, ventilated area protected from pests and moisture. Use older stock first and do not feed visibly moldy, contaminated, or spoiled feed; check supplier guidance for safe storage."
+    },
+    {
+      "questions": ["What kind of shelter do livestock need?", "How should I house my animals?", "How can I improve animal housing?"],
+      "keywords": ["animal shelter", "livestock housing", "housing", "shelter", "barn", "pen", "stable"],
+      "response": "Provide species-appropriate space, shade or shelter from severe weather, dry resting areas, clean water, and good airflow without harmful drafts. Avoid overcrowding and follow local animal-welfare and housing guidance."
+    },
+    {
+      "questions": ["How do I keep a livestock pen clean?", "How often should I clean animal housing?", "What bedding should I use?"],
+      "keywords": ["clean the pen", "clean housing", "bedding", "sanitation", "manure removal", "clean livestock area"],
+      "response": "Remove manure and wet bedding regularly, keep feeding and watering areas clean, and maintain dry resting spaces. Choose bedding suitable for the species and dispose of waste safely according to local rules."
+    },
+    {
+      "questions": ["How can I keep animals cool in hot weather?", "What should I do during heat stress?", "How do I protect livestock from heat?"],
+      "keywords": ["hot weather", "heat stress", "keep animals cool", "heat", "overheating"],
+      "response": "Provide shade, plenty of clean water, and good ventilation, and avoid unnecessary handling or transport during the hottest hours. Rapid breathing, weakness, or collapse can be urgent—contact a veterinarian promptly."
+    },
+    {
+      "questions": ["How do I prepare animals for cold or rainy weather?", "How can I protect livestock from storms?", "What should I do in extreme weather?"],
+      "keywords": ["cold weather", "rainy weather", "storm", "extreme weather", "weather protection"],
+      "response": "Provide dry shelter, secure fencing, clean bedding, and reliable access to feed and water. Check animals and structures more often during severe weather and follow local emergency guidance."
+    },
+    {
+      "questions": ["How do I breed livestock responsibly?", "When is an animal ready for breeding?", "How do I record breeding in LiMa?"],
+      "keywords": ["breeding", "breed livestock", "mating", "reproduction", "breeding record"],
+      "response": "Plan breeding around the animal's health, maturity, condition, and suitable genetics. Keep sire, dam, breeding date, and outcome records, and ask a veterinarian or qualified livestock adviser about breeding suitability."
+    },
+    {
+      "questions": ["How can I tell if my animal is pregnant?", "How long is livestock pregnancy?", "What care does a pregnant animal need?"],
+      "keywords": ["pregnant", "pregnancy", "gestation", "expecting offspring", "pregnancy record"],
+      "response": "Pregnancy confirmation and gestation length vary by species. A veterinarian can confirm pregnancy and advise on nutrition, monitoring, and birth preparation; record breeding and expected dates without relying on signs alone."
+    },
+    {
+      "questions": ["What should I do when an animal is giving birth?", "How do I prepare for a livestock birth?", "When is birth an emergency?"],
+      "keywords": ["giving birth", "labor", "labour", "farrowing", "calving", "kidding", "lambing", "birth"],
+      "response": "Prepare a clean, quiet, safe area and observe without causing unnecessary stress. Difficult labor, heavy bleeding, severe weakness, or a prolonged problem is an emergency—contact a veterinarian immediately rather than attempting an unfamiliar procedure."
+    },
+    {
+      "questions": ["How should I care for newborn livestock?", "What does a newborn animal need?", "When should a newborn see a veterinarian?"],
+      "keywords": ["newborn", "newborn animal", "newborn care", "colostrum", "baby livestock"],
+      "response": "Newborns need a clean, dry, safe environment and timely species-appropriate feeding, including colostrum for species that require it. Ask a veterinarian about local newborn-care guidance and seek help if the newborn is weak, cold, unable to feed, or unwell."
+    },
+    {
+      "questions": ["When should young animals be weaned?", "How do I wean livestock?", "What should young animals eat after weaning?"],
+      "keywords": ["weaning", "wean a calf", "wean a piglet", "wean a kid", "wean a lamb"],
+      "response": "Weaning age and method depend on species, health, and production system. Plan gradual, low-stress transitions where appropriate and confirm suitable feed, water, and housing with a veterinarian or livestock adviser."
+    },
+    {
+      "questions": ["What should I know about raising pigs?", "How do I care for pigs?", "What do pigs need in their pen?"],
+      "keywords": ["pig", "pigs", "swine", "hog", "piglet", "piglets"],
+      "priority": -10,
+      "response": "Pigs need suitable feed and clean water, dry and well-ventilated housing, enough space, secure fencing, and routine health monitoring. Keep records for identification, weight, breeding, health, treatments, and vaccinations."
+    },
+    {
+      "questions": ["How do I care for cattle?", "What do cows need every day?", "How should I manage a calf?"],
+      "keywords": ["cattle", "cow", "cows", "calf", "calves", "bull", "beef cattle", "dairy cow"],
+      "priority": -10,
+      "response": "Cattle need appropriate forage and feed, clean water, safe handling, shelter, and regular health checks. Calves and dairy animals have specific needs, so get a veterinarian or livestock adviser to tailor feeding and care."
+    },
+    {
+      "questions": ["How do I care for goats?", "What do goats eat?", "How should I house goats?"],
+      "keywords": ["goat", "goats", "kid goat", "buck", "doe goat"],
+      "priority": -10,
+      "response": "Goats need suitable browse or forage, clean water, secure fencing, dry shelter, and routine hoof and health checks. Nutrition and parasite risks vary by location; ask a veterinarian or livestock adviser for a management plan."
+    },
+    {
+      "questions": ["How do I care for sheep?", "What do sheep need?", "How should I manage lambs?"],
+      "keywords": ["sheep", "ewe", "ram", "lamb", "lambs"],
+      "priority": -10,
+      "response": "Sheep need suitable forage, clean water, secure fencing, dry shelter, and regular checks of body condition and health. Ask a veterinarian or livestock adviser about local parasite control, hoof care, and lamb management."
+    },
+    {
+      "questions": ["How do I care for chickens?", "What do laying hens need?", "How should I keep poultry healthy?"],
+      "keywords": ["chicken", "chickens", "poultry", "hen", "hens", "broiler", "layer", "chick"],
+      "priority": -10,
+      "response": "Poultry need species- and age-appropriate feed, clean water, dry housing, ventilation, predator protection, and routine flock health checks. Keep sick birds separate where practical and ask a veterinarian about vaccination and biosecurity."
+    },
+    {
+      "questions": ["How do I care for a carabao?", "What do water buffalo need?", "How should I manage a carabao?"],
+      "keywords": ["carabao", "carabaos", "water buffalo", "buffalo"],
+      "priority": -10,
+      "response": "Carabaos need suitable forage, clean water, shade or shelter, safe handling, and regular health monitoring. Their needs vary with age, workload, and production; consult a veterinarian or local livestock adviser for a tailored plan."
+    },
+    {
+      "questions": ["How do I track animal weight?", "How often should I weigh livestock?", "Why is my animal not gaining weight?"],
+      "keywords": ["weight record", "animal weight", "weigh livestock", "weight gain", "not gaining weight"],
+      "response": "Record weights with the date and use a consistent, safe measurement method. A sudden loss or poor growth can be related to health, nutrition, or management, so discuss persistent concerns with a veterinarian or livestock nutritionist."
+    },
+    {
+      "questions": ["How do I manage feed stock in LiMa?", "How can I track feed inventory?", "How do I know when feed is running low?"],
+      "keywords": ["feed stock", "feed inventory", "feed supply", "low feed", "track feed"],
+      "response": "Use LiMa's feed stock records to track feed type, quantity, and updates when stock is received or used. Check the physical stock regularly and keep units consistent."
+    },
+    {
+      "questions": ["How do I track treatments in LiMa?", "What should I record after treating an animal?", "How do I remember a follow-up treatment?"],
+      "keywords": ["track treatment", "treatment record", "record medicine", "follow-up treatment", "treatment history"],
+      "response": "Record the animal, date, reason, and veterinarian-prescribed treatment details, including any follow-up and food-safety withdrawal period. Do not use this chatbot to choose a medicine or dose."
+    },
+    {
+      "questions": ["What should I do if an animal dies?", "How do I record an animal death?", "How should I dispose of a carcass?"],
+      "keywords": ["animal died", "animal death", "dead animal", "carcass", "mortality record"],
+      "response": "Keep people and other animals away from a suspected disease-related death and contact a veterinarian or local agriculture authority for guidance. Record the date and animal identification in LiMa and follow local carcass-disposal and reporting rules."
+    },
+    {
+      "questions": ["How do I sell or move an animal and keep its record?", "What should I record when livestock leaves my farm?", "Can I update an animal's status?"],
+      "keywords": ["sell an animal", "animal sale", "move an animal", "animal movement", "livestock sale"],
+      "response": "Record the animal's identification, date, destination or buyer where appropriate, and reason for the move or sale. Follow local transport, identification, and animal-health requirements and update the animal's farm record."
+    },
+    {
+      "questions": ["How do I calculate farm profit?", "What farm expenses should I track?", "How can I improve livestock productivity?"],
+      "keywords": ["farm profit", "farm expenses", "livestock productivity", "farm costs", "farm income"],
+      "response": "Track expenses and income consistently, including feed, veterinary care, labor, supplies, and sales. Compare records over time to identify trends; a local agricultural extension office can help interpret costs and productivity."
+    },
+    {
+      "questions": ["How do I clean equipment between animals?", "Should I disinfect farm tools?", "How do I keep visitors from spreading disease?"],
+      "keywords": ["clean equipment", "disinfect tools", "farm visitors", "equipment hygiene", "visitor biosecurity"],
+      "response": "Remove visible dirt before using an appropriate disinfectant according to its label, and let equipment dry as directed. Limit visitor access to animal areas and use clean footwear or protective clothing when needed."
+    },
+    {
+      "questions": ["How can I contact a veterinarian?", "Who should I ask about livestock care?", "Where can I get local animal health advice?"],
+      "keywords": ["contact a veterinarian", "find a vet", "local animal health", "veterinary advice", "agriculture office"],
+      "response": "Contact a licensed veterinarian or your local agriculture or veterinary office for advice specific to your species, location, and animal. Seek urgent help for severe breathing difficulty, collapse, difficult birth, serious injury, or rapidly worsening illness."
+    },
+    {
+      "questions": ["How do I record a vaccination in LiMa?", "Where can I see vaccination history?", "How can I track the next vaccine due date?"],
+      "keywords": ["record a vaccination", "vaccination history", "next vaccine", "vaccine due", "vaccine record"],
+      "response": "Add the vaccination to the correct animal's record with the date and vaccine details provided by the veterinarian. Keep any recommended next date and supporting records so the vaccination history stays current."
+    },
+    {
+      "questions": ["How do I record a treatment in LiMa?", "How can I see an animal's treatment history?", "Where do I add a health follow-up?"],
+      "keywords": ["add a treatment", "treatment history", "health follow-up", "record treatment", "treatment in lima"],
+      "response": "Open the relevant animal's health or treatment area, enter the event date and prescribed details, and save follow-up notes. Check that you selected the correct animal before saving."
+    },
+    {
+      "questions": ["How can I record a vaccination or treatment for many animals?", "Can I track a whole herd or flock?", "How should I manage group health records?"],
+      "keywords": ["herd health", "flock health", "group health", "many animals", "group vaccination"],
+      "response": "Keep group records clearly linked to the animals involved and note the date, product or procedure, and any follow-up. For LiMa, use animal groups to organize records when the same management applies to several animals, while retaining individual details where needed."
+    },
+    {
+      "questions": ["Thank you", "Thanks for your help", "That answered my question"],
+      "keywords": ["thank", "thanks"],
+      "response": "You're welcome. Ask me another livestock or farm-record question anytime."
+    }
+  ],
+  "responses_tl": [
+    {
+      "questions": ["Kumusta", "Magandang umaga", "Magandang hapon", "Magandang gabi"],
+      "keywords": ["kumusta", "magandang umaga", "magandang hapon", "magandang gabi", "hello"],
+      "response": "Kumusta! Paano kita matutulungan sa iyong alagang hayop o sakahan?"
+    },
+    {
+      "questions": ["Ano ang maitutulong ng chatbot na ito?", "Anong mga paksa ang maaari kong itanong?", "Ano ang kayang gawin ng chatbot?"],
+      "keywords": ["ano ang maitutulong", "anong mga paksa", "kayang gawin", "tulong sa chatbot"],
+      "response": "Makakasagot ako sa mga karaniwang tanong tungkol sa pag-aalaga, pagpapakain, kulungan, kalusugan, pagpaparami, at pamamahala ng sakahan. Maaari rin akong magpaliwanag kung paano magtala ng mga hayop, obserbasyon sa kalusugan, gamutan, pakain, at bakuna sa LiMa."
+    },
+    {
+      "questions": ["Ano ang mabuting pamamahala ng alagang hayop?", "Paano ko pamamahalaan ang sakahan ng mga hayop?", "Paano mapapahusay ang pamamahala ng alagang hayop?", "Ano ang dapat gawin araw-araw sa sakahan?"],
+      "keywords": ["pamamahala ng alagang hayop", "pamamahala ng sakahan", "pamamahala ng livestock", "pamahalaan ang sakahan", "araw-araw na gawain sa sakahan", "plano sa pamamahala ng hayop"],
+      "priority": 2,
+      "response": "Nagsisimula ang maayos na pamamahala sa regular na pag-aalaga at kumpletong pagtatala. Araw-araw, tingnan ang gana, kilos, tubig, at kondisyon ng bawat hayop; magbigay ng angkop na pakain at malinis na tubig; at panatilihing malinis, tuyo, at ligtas ang kulungan. Itala ang kalusugan, pagpaparami, timbang, gamutan, at bakuna. Regular na tingnan ang stock ng pakain at mga susunod na gawain. Kung maaari, ihiwalay ang bagong dating o may sakit na hayop at humingi ng planong angkop sa uri at lugar ninyo mula sa beterinaryo o lokal na tagapayo. Makakatulong ang LiMa sa pag-aayos ng mga rekord ng hayop, kalusugan, gamutan, pakain, at bakuna."
+    },
+    {
+      "questions": ["Paano magdagdag ng hayop sa LiMa?", "Paano magrehistro ng bagong alagang hayop?", "Paano ko itatala ang aking mga alagang hayop?"],
+      "keywords": ["magdagdag ng hayop", "magrehistro ng hayop", "bagong hayop", "rehistro ng hayop", "profile ng hayop"],
+      "response": "Buksan ang bahagi ng pagpaparehistro ng hayop sa LiMa at ilagay ang mga detalye nito, gaya ng pangalan o tag, uri, kasarian, at petsa ng kapanganakan kung alam. Itugma ang mga detalye sa pagkakakilanlan at talaan sa iyong sakahan."
+    },
+    {
+      "questions": ["Anong impormasyon ang dapat itala para sa bawat hayop?", "Paano ako magtatago ng talaan ng mga alagang hayop?", "Anong detalye ang ilalagay sa rekord ng hayop?"],
+      "keywords": ["talaan ng hayop", "rekord ng hayop", "detalye ng hayop", "pagtatala ng hayop", "talaan ng sakahan"],
+      "response": "Itala ang natatanging pagkakakilanlan, uri, kasarian, petsa ng kapanganakan o pagkuha, magulang kung alam, timbang, pagpaparami, obserbasyon sa kalusugan, gamutan, bakuna, at paglipat o pagbebenta. Ilagay nang tama ang mga petsa at i-update ang tala kapag may pagbabago."
+    },
+    {
+      "questions": ["Paano ko bibigyan ng pagkakakilanlan ang mga hayop?", "Kailangan ba ng ID ang bawat hayop?", "Para saan ang tag sa tainga ng hayop?"],
+      "keywords": ["pagkakakilanlan ng hayop", "kilalanin ang mga hayop", "tag sa tainga", "ear tag", "natatanging id"],
+      "response": "Gumamit ng natatangi at matibay na pagkakakilanlan para sa bawat hayop o grupo, gaya ng ear tag o paraang kinikilala sa inyong lugar. Sundin ang lokal na tuntunin at tiyaking tugma ang pisikal na tag sa digital na rekord."
+    },
+    {
+      "questions": ["Paano ko pagpapangkat-pangkatin ang mga hayop sa sakahan?", "Maaari bang pamahalaan ang mga hayop ayon sa grupo?", "Bakit dapat paghiwa-hiwalayin ang mga grupo ng hayop?"],
+      "keywords": ["grupo ng hayop", "pangkat ng hayop", "pagpapangkat ng hayop", "hiwalay na grupo", "grupo ng kawan"],
+      "response": "Makakatulong ang mga grupo para ayusin ang mga hayop ayon sa uri, edad, layunin, o kulungan. Lagyan ng malinaw na pangalan ang bawat grupo at i-update ito kapag may inilipat, ipinagbili, o inihiwalay na hayop."
+    },
+    {
+      "questions": ["Ano ang mga palatandaan na may sakit ang hayop?", "Mukhang may sakit ang alaga ko; ano ang gagawin ko?", "Kailan ako dapat tumawag ng beterinaryo?"],
+      "keywords": ["palatandaan ng sakit", "may sakit ang hayop", "may sakit na alaga", "hindi kumakain", "hirap huminga", "agarang kalusugan ng hayop"],
+      "response": "Bantayan ang pagbabago sa gana, kilos, paglakad, paghinga, dumi, kondisyon ng katawan, o dami ng gatas o itlog. Itala kung ano ang napansin at kailan nagsimula. Kung ligtas, ihiwalay ang hayop na maaaring makahawa at kumontak agad sa beterinaryo kung malubha, biglaan, o lumalala ang sintomas."
+    },
+    {
+      "questions": ["Paano magtala ng problema sa kalusugan ng hayop sa LiMa?", "Saan ko ilalagay ang mga sintomas?", "Paano ko masusubaybayan ang paggaling ng hayop?"],
+      "keywords": ["obserbasyon sa kalusugan", "magtala ng sintomas", "problema sa kalusugan", "subaybayan ang paggaling", "rekord ng kalusugan"],
+      "response": "Gumawa ng obserbasyon sa kalusugan para sa tamang hayop at ilagay ang petsa, nakitang sintomas, at mahahalagang tala. Magdagdag ng mga susunod na obserbasyon at gamutang ipinayo ng beterinaryo para malinaw ang kasaysayan nito."
+    },
+    {
+      "questions": ["Paano maiiwasan ang sakit sa sakahan?", "Ano ang biosecurity para sa alagang hayop?", "Paano mapipigilan ang pagkalat ng sakit sa mga hayop?"],
+      "keywords": ["maiwasan ang sakit", "biosecurity", "pagkalat ng sakit", "pag-iwas sa impeksiyon", "pag-iwas sa sakit"],
+      "response": "Limitahan ang hindi kailangang bisita, linisin at disimpektahin nang wasto ang kagamitan, huwag magbahagi ng maruming gamit, unahin alagaan ang malulusog na grupo, at ihiwalay kung maaari ang bagong dating o may sakit na hayop. Humingi ng planong angkop sa inyong sakahan mula sa beterinaryo o lokal na tanggapan ng agrikultura."
+    },
+    {
+      "questions": ["Dapat ko bang ihiwalay ang bagong dating na hayop?", "Paano i-quarantine ang may sakit na hayop?", "Kailan dapat ihiwalay ang mga alagang hayop?"],
+      "keywords": ["kuwarentina", "quarantine", "ihiwalay ang bagong hayop", "ihiwalay ang may sakit", "bagong dating na hayop"],
+      "response": "Makakatulong ang paghihiwalay sa bagong dating o posibleng may sakit na hayop upang mabawasan ang pagkalat ng sakit. Kung maaari, gumamit ng hiwalay na lugar at kagamitan at magtanong sa beterinaryo tungkol sa angkop na panahon ng pagmamasid at mga panganib sa inyong lugar."
+    },
+    {
+      "questions": ["Kailan dapat bakunahan ang mga alagang hayop?", "Anong bakuna ang kailangan ng aking hayop?", "Paano subaybayan ang bakuna sa LiMa?"],
+      "keywords": ["iskedyul ng bakuna", "bakuna", "bakunahan", "mga bakuna", "subaybayan ang bakuna"],
+      "response": "Nag-iiba ang bakunang kailangan ayon sa uri, edad, kalusugan, lokasyon, at panganib ng sakit. Humingi ng iskedyul sa beterinaryo o lokal na tanggapan ng agrikultura, pagkatapos ay itala sa LiMa ang bakuna, petsa, at susunod na takdang petsa."
+    },
+    {
+      "questions": ["Dapat bang purgahin ang mga alagang hayop?", "Gaano kadalas dapat bigyan ng gamot sa bulate ang hayop?", "Anong gamot sa bulate ang dapat gamitin?"],
+      "keywords": ["purgahin", "gamot sa bulate", "bulate sa hayop", "gamot sa parasito", "parasito"],
+      "response": "Nakadepende ang pagkontrol sa parasito sa uri ng hayop, panganib sa lugar, kondisyon, at resulta ng pagsusuri. Humingi ng payo sa beterinaryo; huwag manghula ng gamot o dosis at itala ang gamutan at anumang panahon ng paghihintay bago gamitin ang produkto ng hayop."
+    },
+    {
+      "questions": ["Anong gamot ang ibibigay ko sa may sakit na hayop?", "Puwede bang bigyan ng gamot ng tao ang hayop?", "Gaano karaming gamot ang ibibigay ko?"],
+      "keywords": ["dosis ng gamot", "anong gamot", "gamot ng tao", "antibiotic", "damihan ng gamot"],
+      "response": "Huwag magbigay ng gamot ng tao o hayop nang walang gabay ng beterinaryo. Nakadepende sa hayop at kondisyon ang tamang gamot at dosis; may mga gamot ding may takdang panahon bago ligtas gamitin ang gatas o karne. Kumontak sa beterinaryo at itala ang iniresetang gamutan."
+    },
+    {
+      "questions": ["Ano ang dapat ipakain sa mga alagang hayop?", "Gaano karaming pakain ang kailangan ng mga hayop?", "Paano pumili ng pagkain para sa hayop?"],
+      "keywords": ["pakain", "pagpapakain", "nutrisyon", "pagkain ng hayop", "diyeta", "rasyon", "ipakain"],
+      "response": "Nag-iiba ang pangangailangan sa pakain ayon sa uri, edad, laki, pagbubuntis o pagpapasuso, gawain, at kalusugan. Gumamit ng angkop at malinis na pakain at dahan-dahang baguhin ang diyeta. Kumonsulta sa beterinaryo o eksperto sa nutrisyon ng hayop para sa wastong halo at dami."
+    },
+    {
+      "questions": ["Gaano karaming malinis na tubig ang kailangan ng mga hayop?", "Kailangan ba ng tubig ang hayop buong araw?", "Anong tubig ang dapat ipainom sa hayop?"],
+      "keywords": ["malinis na tubig", "tubig na inumin", "pangangailangan sa tubig", "tubig para sa hayop", "uhaw", "tubig"],
+      "response": "Laging maglaan ng malinis at sariwang tubig at tiyaking hindi sira o marumi ang lalagyan. Mas tumataas ang pangangailangan sa tubig kapag mainit at nag-iiba ito ayon sa uri, laki, pagkain, at yugto ng produksyon."
+    },
+    {
+      "questions": ["Paano itago nang maayos ang pakain ng hayop?", "Paano mapipigilan ang pagkasira ng pakain?", "Puwede bang ipakain ang inaamag na pakain?"],
+      "keywords": ["imbak ng pakain", "imbakin ang pakain", "sirang pakain", "inaamag na pakain", "nasirang pagkain"],
+      "response": "Itago ang pakain sa malinis, tuyo, at maaliwalas na lugar na protektado sa peste at basa. Unahin gamitin ang mas naunang stock. Huwag ipakain ang may amag, kontaminado, o panis; sundin ang gabay ng tagapagtustos para sa ligtas na pag-iimbak."
+    },
+    {
+      "questions": ["Anong silungan ang kailangan ng mga alagang hayop?", "Paano gumawa ng maayos na kulungan?", "Paano mapapaganda ang tirahan ng mga hayop?"],
+      "keywords": ["silungan ng hayop", "kulungan ng hayop", "tirahan ng hayop", "kulungan", "kamalig", "kuwadra"],
+      "response": "Maglaan ng sapat na espasyo ayon sa uri ng hayop, lilim o silungan laban sa masamang panahon, tuyong pahingahan, malinis na tubig, at maayos na daloy ng hangin. Iwasan ang siksikan at sundin ang lokal na gabay sa kapakanan at kulungan ng hayop."
+    },
+    {
+      "questions": ["Paano panatilihing malinis ang kulungan?", "Gaano kadalas linisin ang tirahan ng mga hayop?", "Anong sapin ang dapat gamitin sa kulungan?"],
+      "keywords": ["linisin ang kulungan", "kalinisan ng kulungan", "sapin sa kulungan", "dumi ng hayop", "sanitasyon"],
+      "response": "Regular na alisin ang dumi at basang sapin, linisin ang kainan at inuman, at panatilihing tuyo ang pahingahan. Gumamit ng saping angkop sa uri ng hayop at itapon ang dumi ayon sa lokal na tuntunin."
+    },
+    {
+      "questions": ["Paano palamigin ang mga hayop kapag mainit?", "Ano ang gagawin kapag naiinitan ang hayop?", "Paano mapoprotektahan ang hayop sa matinding init?"],
+      "keywords": ["mainit na panahon", "stress sa init", "palamigin ang hayop", "matinding init", "sobrang init"],
+      "response": "Maglaan ng lilim, maraming malinis na tubig, at maayos na bentilasyon. Iwasan ang hindi kailangang paghawak o pagbiyahe sa pinakamainit na oras. Ang mabilis na paghinga, panghihina, o pagbagsak ay maaaring emergency—kumontak agad sa beterinaryo."
+    },
+    {
+      "questions": ["Paano ihanda ang mga hayop sa malamig o maulang panahon?", "Paano protektahan ang mga hayop sa bagyo?", "Ano ang gagawin kapag matindi ang panahon?"],
+      "keywords": ["malamig na panahon", "maulang panahon", "bagyo", "matinding panahon", "proteksiyon sa panahon"],
+      "response": "Maglaan ng tuyong silungan, matibay na bakod, malinis na sapin, at tuloy-tuloy na pakain at tubig. Mas madalas tingnan ang mga hayop at istruktura kapag masama ang panahon at sundin ang lokal na abiso sa sakuna."
+    },
+    {
+      "questions": ["Paano magparami ng alagang hayop nang responsable?", "Kailan handa ang hayop na paramihin?", "Paano itala ang pagpaparami sa LiMa?"],
+      "keywords": ["pagpaparami", "paramihin ang hayop", "pakikipagpares", "reproduksiyon", "talaan ng pagpaparami"],
+      "response": "Planuhin ang pagpaparami batay sa kalusugan, gulang, kondisyon, at angkop na lahi ng hayop. Itala ang ama, ina, petsa, at kinalabasan at humingi ng payo sa beterinaryo o eksperto kung angkop nang paramihin ang hayop."
+    },
+    {
+      "questions": ["Paano malalaman kung buntis ang hayop?", "Gaano katagal ang pagbubuntis ng hayop?", "Paano aalagaan ang buntis na hayop?"],
+      "keywords": ["buntis", "pagbubuntis", "nagdadalang-tao", "naglilihi", "talaan ng pagbubuntis"],
+      "response": "Nag-iiba ayon sa uri ng hayop ang pagkumpirma ng pagbubuntis at haba nito. Maaaring magkumpirma at magbigay ng payo ang beterinaryo tungkol sa nutrisyon, pagmamasid, at paghahanda sa panganganak. Itala ang petsa ng pagpaparis at inaasahang panganganak."
+    },
+    {
+      "questions": ["Ano ang gagawin kapag manganganak ang hayop?", "Paano maghanda sa panganganak ng hayop?", "Kailan emergency ang panganganak?"],
+      "keywords": ["manganganak", "nanganganak", "panganganak", "pagluluwal", "farrowing", "calving", "kidding", "lambing"],
+      "response": "Maghanda ng malinis, tahimik, at ligtas na lugar at obserbahan ang hayop nang hindi ito ini-stress. Kapag hirap manganak, malakas ang pagdurugo, lubhang nanghihina, o matagal ang problema, emergency ito—tumawag agad sa beterinaryo at huwag sumubok ng prosesong hindi alam."
+    },
+    {
+      "questions": ["Paano alagaan ang bagong silang na hayop?", "Ano ang kailangan ng bagong silang na alaga?", "Kailan dapat matingnan ng beterinaryo ang bagong silang?"],
+      "keywords": ["bagong silang", "bagong panganak na hayop", "alaga sa bagong silang", "kolostrum", "unang gatas"],
+      "response": "Kailangan ng bagong silang ng malinis, tuyo, at ligtas na lugar at napapanahong pagpapakain na angkop sa uri nito, kabilang ang kolostrum para sa mga species na nangangailangan nito. Kumonsulta sa beterinaryo at humingi agad ng tulong kung mahina, giniginaw, hindi makasuso, o may sakit ang bagong silang."
+    },
+    {
+      "questions": ["Kailan dapat awatin sa gatas ang batang hayop?", "Paano awatin sa gatas ang alagang hayop?", "Ano ang ipakain pagkatapos awatin?"],
+      "keywords": ["awat sa gatas", "pag-awat", "awat sa suso", "pagkatapos awatin"],
+      "response": "Nag-iiba ayon sa uri, kalusugan, at sistema ng pag-aalaga ang edad at paraan ng pag-awat. Kung naaangkop, gawin ito nang paunti-unti at kumpirmahin sa beterinaryo o tagapayo ang angkop na pakain, tubig, at kulungan."
+    },
+    {
+      "questions": ["Paano mag-alaga ng baboy?", "Ano ang kailangan ng baboy sa kulungan?", "Paano mag-alaga ng biik?"],
+      "keywords": ["baboy", "baboy-ramo", "biik", "babuyan"],
+      "priority": -10,
+      "response": "Kailangan ng baboy ng angkop na pakain at malinis na tubig, tuyo at maaliwalas na kulungan, sapat na espasyo, matibay na bakod, at regular na pagsusuri sa kalusugan. Itala ang pagkakakilanlan, timbang, pagpaparami, kalusugan, gamutan, at bakuna."
+    },
+    {
+      "questions": ["Paano mag-alaga ng baka?", "Ano ang kailangan ng baka araw-araw?", "Paano alagaan ang guya?"],
+      "keywords": ["baka", "guya", "kalabaw-baka", "torong baka", "bakang gatasan"],
+      "priority": -10,
+      "response": "Kailangan ng baka ng angkop na damo at pakain, malinis na tubig, ligtas na paghawak, silungan, at regular na pagsusuri sa kalusugan. May natatanging pangangailangan ang guya at bakang gatasan kaya humingi ng gabay sa beterinaryo o tagapayo sa alagang hayop."
+    },
+    {
+      "questions": ["Paano mag-alaga ng kambing?", "Ano ang kinakain ng kambing?", "Anong kulungan ang kailangan ng kambing?"],
+      "keywords": ["kambing", "inahing kambing", "barakong kambing", "kinding kambing"],
+      "priority": -10,
+      "response": "Kailangan ng kambing ng angkop na dahon o damo, malinis na tubig, matibay na bakod, tuyong silungan, at regular na pagsusuri sa kuko at kalusugan. Nag-iiba ang nutrisyon at panganib sa parasito ayon sa lugar; humingi ng payo sa beterinaryo o tagapayo."
+    },
+    {
+      "questions": ["Paano mag-alaga ng tupa?", "Ano ang kailangan ng tupa?", "Paano alagaan ang batang tupa?"],
+      "keywords": ["tupa", "barakong tupa", "inahin na tupa", "kordero"],
+      "priority": -10,
+      "response": "Kailangan ng tupa ng angkop na damo, malinis na tubig, matibay na bakod, tuyong silungan, at regular na pagsusuri sa kondisyon at kalusugan. Magtanong sa beterinaryo tungkol sa lokal na panganib ng parasito, pangangalaga sa kuko, at pag-aalaga sa kordero."
+    },
+    {
+      "questions": ["Paano mag-alaga ng manok?", "Ano ang kailangan ng inahing manok?", "Paano mapanatiling malusog ang mga poultry?"],
+      "keywords": ["manok", "inahing manok", "sisiw", "poultry", "broiler", "layer"],
+      "priority": -10,
+      "response": "Kailangan ng manok ng pakain na angkop sa edad at uri, malinis na tubig, tuyo at maaliwalas na kulungan, proteksiyon laban sa mandaragit, at regular na pagsusuri sa kawan. Kung maaari, ihiwalay ang may sakit na ibon at magtanong sa beterinaryo tungkol sa bakuna at biosecurity."
+    },
+    {
+      "questions": ["Paano mag-alaga ng kalabaw?", "Ano ang kailangan ng kalabaw?", "Paano pangalagaan ang kalabaw sa bukid?"],
+      "keywords": ["kalabaw", "kalabao", "carabao", "water buffalo"],
+      "priority": -10,
+      "response": "Kailangan ng kalabaw ng angkop na damo, malinis na tubig, lilim o silungan, ligtas na paghawak, at regular na pagsusuri sa kalusugan. Nag-iiba ang pangangailangan ayon sa edad, trabaho, at produksyon kaya kumonsulta sa beterinaryo o lokal na tagapayo."
+    },
+    {
+      "questions": ["Paano subaybayan ang timbang ng hayop?", "Gaano kadalas timbangin ang alagang hayop?", "Bakit hindi tumataba ang aking hayop?"],
+      "keywords": ["timbang ng hayop", "timbangin ang hayop", "dagdag timbang", "hindi tumataba", "rekord ng timbang"],
+      "response": "Itala ang timbang at petsa at gumamit ng pare-pareho at ligtas na paraan ng pagsukat. Maaaring may kaugnayan sa kalusugan, nutrisyon, o pamamahala ang biglang pagbaba o mabagal na paglaki; kumonsulta sa beterinaryo o eksperto sa nutrisyon kung nagpapatuloy ito."
+    },
+    {
+      "questions": ["Paano pamahalaan ang stock ng pakain sa LiMa?", "Paano subaybayan ang imbentaryo ng pakain?", "Paano malalaman kung paubos na ang pakain?"],
+      "keywords": ["stock ng pakain", "imbentaryo ng pakain", "suplay ng pakain", "paubos na pakain", "subaybayan ang pakain"],
+      "response": "Gamitin ang talaan ng stock ng pakain sa LiMa para subaybayan ang uri at dami ng pakain at i-update ito kapag may bagong dating o nagamit na stock. Regular na tingnan ang aktuwal na natitirang pakain at gumamit ng pare-parehong yunit."
+    },
+    {
+      "questions": ["Paano magtala ng gamutan sa LiMa?", "Ano ang dapat itala pagkatapos gamutin ang hayop?", "Paano maalala ang susunod na gamutan?"],
+      "keywords": ["talaan ng gamutan", "magtala ng gamot", "susunod na gamutan", "kasaysayan ng gamutan", "subaybayan ang gamutan"],
+      "response": "Itala ang hayop, petsa, dahilan, at mga detalyeng ipinayo ng beterinaryo, pati ang susunod na hakbang at panahon ng paghihintay bago gamitin ang gatas o karne kung naaangkop. Huwag gamitin ang chatbot na ito para pumili ng gamot o dosis."
+    },
+    {
+      "questions": ["Ano ang gagawin kapag namatay ang hayop?", "Paano itala ang pagkamatay ng hayop?", "Paano itatapon nang ligtas ang bangkay?"],
+      "keywords": ["namatay ang hayop", "pagkamatay ng hayop", "patay na hayop", "bangkay ng hayop", "talaan ng namatay"],
+      "response": "Ilayo ang tao at ibang hayop kung pinaghihinalaang may sakit ang namatay na hayop at kumontak sa beterinaryo o lokal na tanggapan ng agrikultura. Itala sa LiMa ang petsa at pagkakakilanlan at sundin ang lokal na tuntunin sa pagtatapon o pag-uulat."
+    },
+    {
+      "questions": ["Paano itala ang pagbebenta o paglipat ng hayop?", "Ano ang dapat itala kapag umalis ang hayop sa sakahan?", "Paano i-update ang estado ng hayop?"],
+      "keywords": ["ibenta ang hayop", "pagbebenta ng hayop", "ilipat ang hayop", "paglipat ng hayop", "benta ng alagang hayop"],
+      "response": "Itala ang pagkakakilanlan ng hayop, petsa, pupuntahan o bibili kung naaangkop, at dahilan ng paglipat o pagbebenta. Sundin ang lokal na tuntunin sa transportasyon, pagkakakilanlan, at kalusugan at i-update ang rekord ng hayop."
+    },
+    {
+      "questions": ["Paano kalkulahin ang kita sa sakahan?", "Anong gastusin sa sakahan ang dapat itala?", "Paano mapapahusay ang produksyon ng alagang hayop?"],
+      "keywords": ["kita sa sakahan", "gastos sa sakahan", "gastusin sa bukid", "kita at gastos", "produksyon ng hayop"],
+      "response": "Palagiang itala ang gastusin at kita, kabilang ang pakain, pangangalaga ng beterinaryo, paggawa, kagamitan, at benta. Ihambing ang mga tala sa paglipas ng panahon at humingi ng tulong sa lokal na tanggapan ng agrikultura para maunawaan ang mga gastos at produksyon."
+    },
+    {
+      "questions": ["Paano linisin ang kagamitan sa pagitan ng mga hayop?", "Dapat bang disimpektahin ang mga gamit sa bukid?", "Paano maiiwasang magdala ng sakit ang mga bisita?"],
+      "keywords": ["linisin ang kagamitan", "disimpektahin ang gamit", "bisita sa sakahan", "kalinisan ng kagamitan", "biosecurity ng bisita"],
+      "response": "Alisin muna ang nakikitang dumi bago gumamit ng angkop na disinfectant ayon sa etiketa nito at hayaang matuyo ayon sa tagubilin. Limitahan ang pagpasok ng bisita sa lugar ng mga hayop at gumamit ng malinis na sapatos o pananggalang kung kailangan."
+    },
+    {
+      "questions": ["Paano ako makakahanap ng beterinaryo?", "Sino ang matatanungan tungkol sa pag-aalaga ng hayop?", "Saan makakakuha ng lokal na payo sa kalusugan ng hayop?"],
+      "keywords": ["kumontak sa beterinaryo", "maghanap ng beterinaryo", "lokal na kalusugan ng hayop", "payo ng beterinaryo", "tanggapan ng agrikultura"],
+      "response": "Kumontak sa lisensiyadong beterinaryo o lokal na tanggapan ng agrikultura o beterinarya para sa payong angkop sa uri ng hayop at lugar ninyo. Humingi agad ng tulong kapag hirap huminga, bumagsak, hirap manganak, malubha ang pinsala, o mabilis lumalala ang sakit."
+    },
+    {
+      "questions": ["Paano magtala ng bakuna sa LiMa?", "Saan makikita ang kasaysayan ng bakuna?", "Paano subaybayan kung kailan ang susunod na bakuna?"],
+      "keywords": ["magtala ng bakuna", "kasaysayan ng bakuna", "susunod na bakuna", "takdang bakuna", "rekord ng bakuna"],
+      "response": "Idagdag ang bakuna sa rekord ng tamang hayop kasama ang petsa at detalyeng ibinigay ng beterinaryo. Itala rin ang susunod na petsa kung mayroon at panatilihing kumpleto ang mga dokumento."
+    },
+    {
+      "questions": ["Paano magtala ng gamutan para sa hayop sa LiMa?", "Paano makita ang kasaysayan ng gamutan?", "Saan ilalagay ang follow-up sa kalusugan?"],
+      "keywords": ["magdagdag ng gamutan", "kasaysayan ng gamutan", "follow-up sa kalusugan", "magtala ng paggamot", "gamutan sa lima"],
+      "response": "Buksan ang bahagi ng kalusugan o gamutan ng tamang hayop, ilagay ang petsa at detalyeng ipinayo, at i-save ang follow-up na tala. Tiyaking napili ang tamang hayop bago mag-save."
+    },
+    {
+      "questions": ["Paano magtala ng bakuna o gamutan para sa maraming hayop?", "Paano subaybayan ang buong kawan?", "Paano pamahalaan ang rekord ng kalusugan ng grupo?"],
+      "keywords": ["kalusugan ng kawan", "kalusugan ng grupo", "maraming hayop", "bakuna ng grupo", "rekord ng kawan"],
+      "response": "Iugnay nang malinaw ang tala ng grupo sa mga hayop na kasama at ilagay ang petsa, produkto o proseso, at susunod na hakbang. Gamitin ang mga grupo sa LiMa kapag pare-pareho ang pamamahala, pero panatilihin ang indibidwal na detalye kung kailangan."
+    },
+    {
+      "questions": ["Salamat", "Maraming salamat sa tulong", "Nasagot ang tanong ko"],
+      "keywords": ["salamat", "maraming salamat"],
+      "response": "Walang anuman. Maaari ka pang magtanong tungkol sa alagang hayop o mga talaan ng sakahan."
+    }
+  ]
+}

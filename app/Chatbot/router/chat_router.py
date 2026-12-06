@@ -7,11 +7,18 @@ from app.Chatbot.dto.chat_schema import (
 )
 
 
-router = APIRouter(prefix="/chat", tags=["chat"])
+router = APIRouter(tags=["chat"])
 controller = ChatController()
 
 router.add_api_route(
-    "",
+    "/chatbot",
+    controller.send_prompt,
+    methods=["POST"],
+    response_model=ChatPromptResponse,
+)
+
+router.add_api_route(
+    "/chat",
     controller.send_prompt,
     methods=["POST"],
     response_model=ChatPromptResponse,
