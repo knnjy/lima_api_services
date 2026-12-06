@@ -30,6 +30,7 @@ class FarmRepository:
                 self._supabase_client.table("farm")
                 .select("*")
                 .in_("farm_id", farm_ids)
+                .eq("is_deleted", False)
                 .order("created_at", desc=True)
                 .execute()
             )
